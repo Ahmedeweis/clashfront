@@ -1,226 +1,159 @@
 <template>
-  <section class="p-8 bg-[#0A0918] min-h-screen">
-    <div class="flex gap-4 justify-center items-center mt-10">
-      <button @click="downloadPDF"
-        class="px-6 py-3 bg-gradient-to-r from-pink-600 to-purple-700 text-white font-bold rounded-lg shadow-lg hover:scale-105 transition transform hover:shadow-2xl">
-        📥 تحميل كـ PDF
-      </button>
-      <button @click="downloadExcel"
-        class="px-6 py-3 bg-gradient-to-r from-green-600 to-emerald-700 text-white font-bold rounded-lg shadow-lg hover:scale-105 transition transform hover:shadow-2xl">
-        📊 تحميل كـ Excel
-      </button>
-    </div>
-
-    <!-- ✅ كومبوننت إدارة الواتساب -->
-
-
-    <!-- أزرار اختيار اللون -->
-    <div class="flex gap-4 justify-center my-6">
-      <button @click="selectedColor = 'red'"
-        :class="['px-4 py-2 rounded font-bold flex flex-col items-center', selectedColor === 'red' ? 'bg-red-600 text-white' : 'bg-red-200 text-black']">
-        <span> Fiery Wars</span>
-        <span class="text-sm mt-1 bg-white/20 px-2 rounded-full">{{ selectedPlayers['red']?.length || 0 }}</span>
-      </button>
-      <button @click="selectedColor = 'green'"
-        :class="['px-4 py-2 rounded font-bold flex flex-col items-center', selectedColor === 'green' ? 'bg-green-600 text-white' : 'bg-green-200 text-black']">
-        <span> IRAQ</span>
-        <span class="text-sm mt-1 bg-white/20 px-2 rounded-full">{{ selectedPlayers['green']?.length || 0 }}</span>
-      </button>
-      <button @click="selectedColor = 'yellow'"
-        :class="['px-4 py-2 rounded font-bold flex flex-col items-center', selectedColor === 'yellow' ? 'bg-yellow-600 text-white' : 'bg-yellow-200 text-black']">
-        <span> Nokpa land</span>
-        <span class="text-sm mt-1 bg-white/20 px-2 rounded-full">{{ selectedPlayers['yellow']?.length || 0 }}</span>
-      </button>
-      <button @click="selectedColor = 'blue'"
-        :class="['px-4 py-2 rounded font-bold flex flex-col items-center', selectedColor === 'blue' ? 'bg-blue-600 text-white' : 'bg-blue-200 text-black']">
-        <span>super</span>
-        <span class="text-sm mt-1 bg-white/20 px-2 rounded-full">{{ selectedPlayers['blue']?.length || 0 }}</span>
-      </button>
-      <button @click="selectedColor = 'purple'"
-        :class="['px-4 py-2 rounded font-bold flex flex-col items-center', selectedColor === 'purple' ? 'bg-purple-600 text-white' : 'bg-purple-200 text-black']">
-        <span>Game of thronse</span>
-        <span class="text-sm mt-1 bg-white/20 px-2 rounded-full">{{ selectedPlayers['purple']?.length || 0 }}</span>
-      </button>
-      <button class="w-4 h-4 bg-gray-400 rounded-full" @click="playerColors[m.tag] = null">🧹</button>
-    </div>
-    <div class="grid md:grid-cols-3 gap-6 ">
-      <div v-for="c in topClans" :key="c.tag" class="bg-[#1a172b] rounded-xl shadow-lg p-4 border border-purple-800">
-        <!-- عنوان الكلان -->
-        <h2 class="text-xl font-bold text-center text-pink-400 mb-2">
-          {{ c.name }}
-        </h2>
-        <!-- زر اختيار الكل -->
-        <button v-if="selectedColor" @click="selectAllClanMembers(c.tag)" :class="['w-full mb-3 px-3 py-2 rounded-lg font-bold text-white transition-all hover:scale-105',
-          selectedColor === 'red' ? 'bg-red-600 hover:bg-red-700' : '',
-          selectedColor === 'green' ? 'bg-green-600 hover:bg-green-700' : '',
-          selectedColor === 'yellow' ? 'bg-yellow-600 hover:bg-yellow-700' : '',
-          selectedColor === 'blue' ? 'bg-blue-600 hover:bg-blue-700' : '',
-          selectedColor === 'purple' ? 'bg-purple-600 hover:bg-purple-700' : '']">
-          ✅ اختيار الكل باللون {{ selectedColor }}
-        </button>
-        <!-- جدول الأعضاء -->
-        <table class="w-full text-left text-gray-200">
-          <thead>
-            <tr class="border-b border-gray-600">
-              <th class="py-2 px-2">#</th>
-              <th class="py-2 px-2">الاسم</th>
-              <th class="py-2 px-2">#</th>
-              <th class="py-2 px-2">الاسم</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(pair, rowIndex) in chunkMembers(getMembersByClan(c.tag))" :key="rowIndex"
-              class="hover:bg-purple-900/40 transition">
-              <!-- اللاعب الأول -->
-              <td class="py-2 px-2">{{ pair[0] ? rowIndex * 2 + 1 : '' }}</td>
-              <td class="py-2 px-2 flex items-center gap-2 cursor-pointer rounded" v-if="pair[0]"
-                @click="assignColor(pair[0].tag)"
-                :class="playerColors[pair[0].tag] ? colorClasses[playerColors[pair[0].tag]] : ''">
-                <img :src="getTownhallImage(pair[0].townHallLevel)" class="w-6 h-6 object-contain" />
-                <span class="truncate">{{ pair[0].name }}</span>
-              </td>
-              <!-- اللاعب الثاني -->
-              <td class="py-2 px-2">{{ pair[1] ? rowIndex * 2 + 2 : '' }}</td>
-              <td class="py-2 px-2 flex items-center gap-2 cursor-pointer rounded" v-if="pair[1]"
-                @click="assignColor(pair[1].tag)"
-                :class="playerColors[pair[1].tag] ? colorClasses[playerColors[pair[1].tag]] : ''">
-                <img :src="getTownhallImage(pair[1].townHallLevel)" class="w-6 h-6 object-contain" />
-                <span class="truncate">{{ pair[1].name }}</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+  <section dir="rtl" class="min-h-screen bg-[#f5f6fa] px-4 py-8 text-[#1b1c31] md:px-8">
+    <div class="mx-auto max-w-7xl space-y-8">
+      <!-- العنوان + التصدير -->
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-extrabold">CWL Manage</h1>
+          <p class="mt-1 text-sm text-[#78829d]">وزّع اللاعبين على الكلانات وصدّر القوائم</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button @click="downloadPDF" class="btn-light">
+            <img src="/pdf.svg" alt="" class="h-5 w-5" /> تحميل PDF
+          </button>
+          <button @click="downloadExcel" class="btn-light">
+            <img src="/excel.svg" alt="" class="h-5 w-5" /> تحميل Excel
+          </button>
+        </div>
       </div>
-    </div>
-    <!-- ✅ جدول التجميعي تحت -->
-    <!-- ✅ جدول تجميعي عمود واحد -->
-    <div v-if="Object.keys(selectedPlayers).length"
-      class="mt-16 bg-[#1a172b] p-6 rounded-xl shadow-lg border border-yellow-600">
-      <h2 class="text-2xl font-bold text-center text-yellow-400 mb-6">
-        📋 اللاعبين المختارين
-      </h2>
-      <!-- شبكة للألوان -->
-      <div class="grid md:grid-cols-3 gap-6">
-        <div v-for="(players, color) in selectedPlayers" :key="color" class="bg-[#14122b] p-4 rounded-lg shadow-md">
-          <!-- عنوان لكل لون -->
-          <h3 class="text-lg font-bold mb-2 text-center" :class="colorClasses[color]">
-            🎨 {{ color }}
-          </h3>
-          <table class="w-full text-left text-gray-200">
+      <!-- اختيار اللون (الكلان المستهدف) -->
+      <div class="panel p-4">
+        <p class="mb-3 text-sm font-semibold text-[#78829d]">اختار الكلان، وبعدين اضغط على اللاعبين علشان تضيفهم له</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <button v-for="opt in colorOptions" :key="opt.color" type="button" @click="selectedColor = opt.color"
+            class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold text-white transition-all"
+            :class="[opt.bg, selectedColor === opt.color ? `ring-2 ring-offset-2 ${opt.ring}` : 'opacity-75 hover:opacity-100']">
+            {{ opt.label }}
+            <span class="rounded-md bg-white/25 px-1.5 text-xs">{{ selectedPlayers[opt.color]?.length || 0 }}</span>
+          </button>
+          <button type="button" @click="clearColors"
+            class="mr-auto rounded-lg border border-[#f1f1f4] bg-white px-3 py-2 text-sm font-semibold text-[#78829d] transition-colors hover:border-red-200 hover:text-[#DC2626]">
+            🧹 مسح التوزيع
+          </button>
+        </div>
+      </div>
+      <!-- جداول الكلانات -->
+      <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div v-for="c in topClans" :key="c.tag" class="panel p-4">
+          <h2 class="mb-3 text-center text-lg font-extrabold">{{ c.name }}</h2>
+          <button v-if="selectedColor" @click="selectAllClanMembers(c.tag)"
+            class="mb-3 w-full rounded-lg px-3 py-2 text-sm font-bold text-white transition-colors"
+            :class="colorOptionMap[selectedColor].bg">
+            ✅ اختيار الكل لـ {{ colorOptionMap[selectedColor].label }}
+          </button>
+          <table class="w-full text-sm">
             <thead>
-              <tr class="border-b border-gray-600">
-                <th class="py-2 px-2">اللاعبين</th>
+              <tr class="border-b border-[#f1f1f4] text-xs text-[#99a1b7]">
+                <th class="px-2 py-2 text-start font-semibold">#</th>
+                <th class="px-2 py-2 text-start font-semibold">الاسم</th>
+                <th class="px-2 py-2 text-start font-semibold">#</th>
+                <th class="px-2 py-2 text-start font-semibold">الاسم</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="(m, i) in players" :key="m.tag" :class="colorClasses[color]" class="transition">
-                <td class="py-2 px-2" dir="ltr">
-                  {{ i + 1 }} - {{ m.name }} | {{ m.townHallLevel }}
-                </td>
+              <tr v-for="(pair, rowIndex) in chunkMembers(getMembersByClan(c.tag))" :key="rowIndex"
+                class="border-b border-[#f9f9f9] last:border-0">
+                <template v-for="col in [0, 1]" :key="col">
+                  <td class="px-2 py-1.5 text-xs text-[#99a1b7]">{{ pair[col] ? rowIndex * 2 + col + 1 : '' }}</td>
+                  <td v-if="pair[col]" @click="assignColor(pair[col].tag)"
+                    class="cursor-pointer rounded-md px-2 py-1.5 transition-colors"
+                    :class="playerColors[pair[col].tag] ? colorClasses[playerColors[pair[col].tag]] : 'hover:bg-[#f9f9f9]'">
+                    <div class="flex items-center gap-2">
+                      <img :src="getTownhallImage(pair[col].townHallLevel)" alt="" class="h-6 w-6 object-contain" />
+                      <span class="truncate font-medium">{{ pair[col].name }}</span>
+                    </div>
+                  </td>
+                  <td v-else></td>
+                </template>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
-    </div>
-    <!-- العنوان -->
-    <h1
-      class="text-3xl font-extrabold text-center mb-10 text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-red-400 to-yellow-400">
-      👥 جميع الأعضاء
-    </h1>
-    <!-- التحميل أو الخطأ -->
-    <div v-if="loadingAll" class="flex justify-center items-center min-h-[200px]">
-      <p class="text-gray-500 text-lg animate-pulse">جارٍ تحميل جميع الأعضاء...</p>
-    </div>
-    <div v-else-if="errorAll" class="text-center text-red-500 font-bold my-10">
-      ⚠️ حدث خطأ أثناء تحميل البيانات
-    </div>
-    <div v-else>
-      <!-- ✅ شريط إحصائيات التاون -->
-      <div class="flex flex-wrap justify-center gap-4 mb-10">
-        <div v-for="stat in townhallStats" :key="stat.level"
-          class="flex items-center gap-3 bg-gradient-to-tr from-purple-700 via-pink-600 to-red-500 px-5 py-3 rounded-2xl shadow-lg hover:scale-105 transition">
-          <img :src="getTownhallImage(stat.level)" class="w-12 h-12 object-contain drop-shadow-md" />
-          <div class="text-white font-semibold text-lg flex items-center gap-2">
-            <!-- تاون {{ stat.level }} -->
-            <span class="bg-black/40 px-2 py-0.5 rounded-lg text-yellow-300">{{ stat.count }}</span>
-          </div>
+      <!-- جميع الأعضاء -->
+      <div class="space-y-5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-extrabold">👥 جميع الأعضاء</h2>
+          <span class="rounded-lg bg-white px-3 py-1 text-sm font-bold text-[#78829d] shadow-sm">{{ allMembers.length }} لاعب</span>
         </div>
-      </div>
-      <!-- ✅ شبكة الأعضاء -->
-      <div class="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
-        <div v-for="m in sortedMembers" :key="m.tag"
-          @click="$router.push({ name: 'PlayerDetails', params: { tag: m.tag.replace('#', '') } })"
-          class="cursor-pointer bg-gradient-to-br from-purple-700 via-purple-900 to-black rounded-xl p-4 shadow-lg hover:scale-105 transition">
-          <div class="flex items-center gap-3 mb-2">
-            <img :src="getTownhallImage(m.townHallLevel)" class="w-10 h-10 object-contain" />
-            <h4 class="text-lg font-bold text-white truncate">{{ m.name }}</h4>
-          </div>
-          <p class="text-sm text-gray-300">🏆 {{ m.trophies }}</p>
-          <p class="text-xs text-gray-400">Tag: {{ m.tag }}</p>
-          <p class="text-xs text-pink-400">Clan: {{ m.clan?.name }}</p>
+        <div v-if="loadingAll" class="panel flex min-h-[200px] items-center justify-center">
+          <p class="animate-pulse text-[#78829d]">جارٍ تحميل جميع الأعضاء...</p>
         </div>
-      </div>
-    </div>
-
-    <!-- ✅ قسم Player IDs -->
-    <div
-      class="mt-20 bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 p-8 rounded-2xl shadow-2xl border border-purple-500">
-      <div class="flex justify-between items-center mb-6">
-        <h2 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-pink-400">
-          🆔 معرفات اللاعبين
-        </h2>
-        <button @click="downloadPlayerIDsPDF"
-          class="px-6 py-3 bg-gradient-to-r from-cyan-600 to-blue-700 text-white font-bold rounded-lg shadow-lg hover:scale-105 transition transform hover:shadow-2xl">
-          📥 تحميل IDs كـ PDF
-        </button>
-      </div>
-
-      <!-- جدول IDs -->
-      <div class="bg-black/30 rounded-xl p-6 backdrop-blur-sm">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div v-for="m in sortedMembers" :key="m.tag" class=" p-4 rounded-lg border bg-white">
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3 flex-1 min-w-0">
-                <img :src="getTownhallImage(m.townHallLevel)" class="w-8 h-8 object-contain flex-shrink-0" />
-                <div class="flex-1 min-w-0">
-                  <p class="text-black font-bold truncate">{{ m.name }}</p>
-                  <p class=" text-black">{{ m.clan?.name }}</p>
-                  <p v-if="getOwnerWithWhatsappForPlayer(m.tag)" class=" text-green-400 mt-0.5 font-mono">
-                    {{ getOwnerWithWhatsappForPlayer(m.tag) }}
-                  </p>
-                </div>
-              </div>
-              <div class="text-right flex-shrink-0">
-                <p class="text-cyan-400 font-mono text-sm font-bold">{{ m.tag }}</p>
+        <div v-else-if="errorAll" class="panel p-6 text-center font-bold text-[#DC2626]">
+          ⚠️ حدث خطأ أثناء تحميل البيانات
+        </div>
+        <template v-else>
+          <!-- إحصائيات التاون -->
+          <div class="flex flex-wrap justify-center gap-3">
+            <div v-for="stat in townhallStats" :key="stat.level" class="panel flex items-center gap-2 px-3 py-2">
+              <img :src="getTownhallImage(stat.level)" :alt="`TH${stat.level}`" class="h-10 w-10 object-contain" />
+              <div class="leading-tight">
+                <p class="text-[11px] font-semibold text-[#99a1b7]">TH{{ stat.level }}</p>
+                <p class="text-base font-extrabold">{{ stat.count }}</p>
               </div>
             </div>
           </div>
-        </div>
+          <!-- كروت الأعضاء -->
+          <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            <router-link v-for="m in sortedMembers" :key="m.tag"
+              :to="{ name: 'PlayerDetails', params: { tag: m.tag.replace('#', '') } }"
+              class="panel group flex items-center gap-3 p-3 transition-all hover:-translate-y-0.5 hover:border-[#DC2626]/30 hover:shadow-md">
+              <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#f9f9f9]">
+                <img :src="getTownhallImage(m.townHallLevel)" alt="" class="h-10 w-10 object-contain" />
+              </div>
+              <div class="min-w-0 flex-1">
+                <h4 class="truncate font-bold group-hover:text-[#DC2626]">{{ m.name }}</h4>
+                <p class="truncate text-xs text-[#78829d]">{{ m.clan?.name }}</p>
+                <div class="mt-0.5 flex items-center justify-between gap-2 text-xs">
+                  <span class="font-semibold text-[#4b5675]">🏆 {{ m.trophies }}</span>
+                  <span dir="ltr" class="font-mono text-[#99a1b7]">{{ m.tag }}</span>
+                </div>
+              </div>
+            </router-link>
+          </div>
+        </template>
       </div>
-
-      <!-- إحصائيات سريعة -->
-      <div class="mt-6 flex flex-wrap gap-4 justify-center">
-        <div class="bg-gradient-to-r from-green-600 to-emerald-700 px-6 py-3 rounded-lg shadow-lg">
-          <p class="text-white font-bold text-center">
-            <span class="text-2xl">{{ allMembers.length }}</span>
-            <br>
-            <span class="text-sm opacity-80">إجمالي اللاعبين</span>
-          </p>
+      <!-- معرفات اللاعبين -->
+      <!-- <div class="panel p-5 md:p-6">
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-xl font-extrabold">🆔 معرفات اللاعبين</h2>
+          <button @click="downloadPlayerIDsPDF" class="btn-light">
+            <img src="/pdf.svg" alt="" class="h-5 w-5" /> تحميل IDs كـ PDF
+          </button>
         </div>
-        <div class="bg-gradient-to-r from-blue-600 to-indigo-700 px-6 py-3 rounded-lg shadow-lg">
-          <p class="text-white font-bold text-center">
-            <span class="text-2xl">{{ topClans.length }}</span>
-            <br>
-            <span class="text-sm opacity-80">عدد الكلانات</span>
-          </p>
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+          <div v-for="m in sortedMembers" :key="m.tag"
+            class="flex items-center justify-between gap-3 rounded-xl border border-[#f1f1f4] bg-[#f9f9f9] p-3">
+            <div class="flex min-w-0 flex-1 items-center gap-3">
+              <img :src="getTownhallImage(m.townHallLevel)" alt="" class="h-8 w-8 shrink-0 object-contain" />
+              <div class="min-w-0 flex-1">
+                <p class="truncate font-bold">{{ m.name }}</p>
+                <p class="truncate text-xs text-[#78829d]">{{ m.clan?.name }}</p>
+                <p v-if="getOwnerWithWhatsappForPlayer(m.tag)" class="mt-0.5 font-mono text-xs text-green-600">
+                  {{ getOwnerWithWhatsappForPlayer(m.tag) }}
+                </p>
+              </div>
+            </div>
+            <p dir="ltr" class="shrink-0 font-mono text-sm font-bold text-[#DC2626]">{{ m.tag }}</p>
+          </div>
         </div>
-      </div>
+        <div class="mt-5 flex flex-wrap justify-center gap-3">
+          <div class="rounded-xl border border-[#f1f1f4] bg-[#f9f9f9] px-6 py-3 text-center">
+            <p class="text-2xl font-extrabold">{{ allMembers.length }}</p>
+            <p class="text-xs font-semibold text-[#78829d]">إجمالي اللاعبين</p>
+          </div>
+          <div class="rounded-xl border border-[#f1f1f4] bg-[#f9f9f9] px-6 py-3 text-center">
+            <p class="text-2xl font-extrabold">{{ topClans.length }}</p>
+            <p class="text-xs font-semibold text-[#78829d]">عدد الكلانات</p>
+          </div>
+        </div>
+      </div> -->
     </div>
   </section>
-  <!-- ✅ 3 جداول جنب بعض -->
 </template>
 <script setup>
+import { cwlClans } from '../constants/clans';
+import { getTownhallImage } from '../utils/townhall';
 import { ref, computed, onMounted } from "vue"
 import jsPDF from "jspdf"
 import autoTable from "jspdf-autotable"
@@ -241,17 +174,14 @@ const getOwnerData = (playerTag) => {
   }
   return null
 }
-
 const getOwnerName = (playerTag) => {
   const owner = getOwnerData(playerTag)
   return owner ? owner.ownerName : ""
 }
-
 const getWhatsapp = (playerTag) => {
   const owner = getOwnerData(playerTag)
   return owner ? owner.whatsapp : ""
 }
-
 const getOwnerWithWhatsappForPlayer = (playerTag) => {
   const owner = getOwnerData(playerTag)
   return owner ? `${owner.ownerName} | ${owner.whatsapp}` : ""
@@ -260,18 +190,9 @@ const getOwnerWithWhatsappForPlayer = (playerTag) => {
 const downloadExcel = () => {
   // إنشاء workbook جديد
   const wb = XLSX.utils.book_new()
-
   // ترتيب الألوان
-  const groups = [
-    { key: 'red', label: 'Fiery Wars Exllent CWL' },
-    { key: 'green', label: 'IRAQ #2nd CWL' },
-    { key: 'yellow', label: 'Nokpa land' },
-    { key: 'blue', label: 'super' },
-    { key: 'purple', label: 'Game of thronse' }
-  ]
-
+  const groups = cwlClans.map((c) => ({ key: c.cwl, label: c.exportName }))
   let allData = []
-
   groups.forEach(g => {
     const players = selectedPlayers.value[g.key] || []
     if (players.length > 0) {
@@ -287,10 +208,8 @@ const downloadExcel = () => {
       })
     }
   })
-
   // تحويل البيانات إلى sheet
   const ws = XLSX.utils.json_to_sheet(allData)
-
   // ضبط عرض الأعمدة
   const wscols = [
     { wch: 25 }, // Category
@@ -301,72 +220,48 @@ const downloadExcel = () => {
     { wch: 15 }  // WhatsApp
   ]
   ws['!cols'] = wscols
-
   XLSX.utils.book_append_sheet(wb, ws, "Selected Players")
-
   // حفظ الملف
   XLSX.writeFile(wb, 'selected-players.xlsx')
 }
-
-
 // ✅ دالة تحميل PDF
 const downloadPDF = () => {
   const doc = new jsPDF()
-
   // ── تاريخ الملف (شهر وسنة)
   const now = new Date()
   const month = now.getMonth() + 1   // 1-12
   const year = now.getFullYear()
   const fileName = `selected-players-${month}-${year}.pdf`
-
   // عنوان رئيسي
   doc.setFont("Cairo-VariableFont_slnt,wght")
   doc.setFontSize(18)
   doc.text("📋  Choosen Players", 105, 15, { align: "center" })
-
   // التاريخ داخل الـ PDF (شهر / سنة)
   doc.setFontSize(11)
   doc.setTextColor(100, 100, 100)
   doc.text(`${month} / ${year}`, 105, 22, { align: "center" })
   doc.setTextColor(0, 0, 0)
-
   let finalY = 32
-
-  const groups = [
-    { key: 'red', label: 'Fiery Wars Exllent CWL', tag: '#2PYCUY8RG', color: [220, 38, 38] },   // Red-600
-    { key: 'green', label: 'IRAQ #2nd CWL', tag: '#QL92PVUC', color: [22, 163, 74] },   // Green-600
-    { key: 'yellow', label: 'Nokpa land', tag: '#2PPCCLUQV', color: [202, 138, 4] },   // Yellow-600
-    { key: 'blue', label: 'super', tag: '#2QGU09G0R', color: [37, 99, 235] },   // Blue-600
-    { key: 'purple', label: 'Game of thronse', tag: '#YLGG2J9Y', color: [147, 51, 234] },
-    // { key: 'black', label: 'EGY', tag: '#2LGV2CLQ2', color: [10, 10, 100] },
-  ]
-
+  const groups = cwlClans.map((c) => ({ key: c.cwl, label: c.exportName, tag: c.tag, color: c.rgb }))
   groups.forEach(g => {
     const players = selectedPlayers.value[g.key] || []
     if (players.length > 0) {
-
       const linkUrl = `https://link.clashofclans.com/ar?action=OpenClanProfile&tag=${g.tag.replace('#', '')}`
-
       // عنوان المجموعة
       doc.setFontSize(14)
       doc.setTextColor(g.color[0], g.color[1], g.color[2])
       doc.text(g.label, 14, finalY)
-
       // رابط لاسم الكلان
       const labelWidth = doc.getTextWidth(g.label)
       doc.link(14, finalY - 4, labelWidth, 5, { url: linkUrl })
-
       // إضافة الـ tag تحت الاسم
       doc.setFontSize(10)
       doc.setTextColor(100, 100, 100)
       doc.text(g.tag, 14, finalY + 5)
-
       // رابط للـ tag
       const tagWidth = doc.getTextWidth(g.tag)
       doc.link(14, finalY + 1.5, tagWidth, 4, { url: linkUrl })
-
       doc.setTextColor(0, 0, 0)
-
       // جدول مع عمود TH + كولوم منفصل للـ tag
       const tableData = players.map((m, i) => [
         i + 1,
@@ -376,7 +271,6 @@ const downloadPDF = () => {
         m.tag,              // كولوم Village Tag منفصل
         getWhatsapp(m.tag)
       ])
-
       autoTable(doc, {
         head: [["No", "TH", "Name", "Owner Name", "Village Tag", "WhatsApp"]],
         body: tableData,
@@ -406,19 +300,11 @@ const downloadPDF = () => {
           }
         }
       })
-
       finalY = doc.lastAutoTable.finalY + 15
     }
   })
-
   doc.save(fileName)
 }
-
-
-
-
-
-
 const chunkMembers = (members) => {
   const result = []
   for (let i = 0; i < members.length; i += 2) {
@@ -426,36 +312,11 @@ const chunkMembers = (members) => {
   }
   return result
 }
-const topClans = ref([
-  { name: "Fiery Wars", tag: "#2PYCUY8RG" },
-  { name: "درع العراق", tag: "#QL92PVUC" },
-  { name: "ارض النخبة", tag: "#2PPCCLUQV" },
-  { name: "سوبر", tag: "#2QGU09G0R" },
-  { name: "Game of thronse", tag: "#YLGG2J9Y" }
-])
+const topClans = cwlClans
 const allMembers = ref([])
 const loadingAll = ref(false)
 const errorAll = ref(false)
 const delay = (ms) => new Promise((r) => setTimeout(r, ms))
-// صور التاون
-const getTownhallImage = (level) => {
-  try {
-    // قائمة المستويات المتوفرة (6-18)
-    const availableLevels = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
-
-    // لو المستوى موجود في القائمة، استخدم الصورة المخصصة
-    if (availableLevels.includes(level)) {
-      return new URL(`../assets/townhalls/townhall${level}.png`, import.meta.url).href
-    }
-
-    // لو المستوى مش موجود (1-5 أو أي رقم غريب)، استخدم الصورة الافتراضية
-    return new URL(`../assets/townhalls/townhall_default.png`, import.meta.url).href
-  } catch (error) {
-    console.warn(`Failed to load townhall image for level ${level}:`, error)
-    // في حالة حدوث أي خطأ، استخدم الصورة الافتراضية
-    return new URL(`../assets/townhalls/townhall_default.png`, import.meta.url).href
-  }
-}
 // ✅ إحصائيات التاون
 const townhallStats = computed(() => {
   const stats = {}
@@ -490,7 +351,7 @@ const loadAllClans = async () => {
     }
     // 3) مفيش كاش أو منتهي → هات من السيرفر
     let all = []
-    for (const c of topClans.value) {
+    for (const c of topClans) {
       const res = await axios.get(
         `/api/clan/${encodeURIComponent(c.tag)}`
       )
@@ -528,11 +389,19 @@ const selectedColor = ref(null)
 const playerColors = ref({})
 // الكلاسات للألوان
 const colorClasses = {
-  red: "bg-red-500/40",
-  green: "bg-green-500/40",
-  yellow: "bg-yellow-400/40",
-  blue: "bg-blue-500/40",
-  purple: "bg-purple-500/40"
+  red: "bg-red-100 text-red-800",
+  green: "bg-green-100 text-green-800",
+  yellow: "bg-amber-100 text-amber-800",
+  blue: "bg-blue-100 text-blue-800",
+  purple: "bg-purple-100 text-purple-800"
+}
+// أزرار اختيار اللون: كل لون = كلان مستهدف
+const colorOptions = cwlClans.map((c) => ({ color: c.cwl, label: c.name, bg: c.bg, ring: c.ring }))
+const colorOptionMap = Object.fromEntries(colorOptions.map((o) => [o.color, o]))
+// مسح كل التوزيع
+const clearColors = () => {
+  if (!Object.values(playerColors.value).some(Boolean)) return
+  if (confirm('مسح توزيع كل اللاعبين؟')) playerColors.value = {}
 }
 // تعيين اللون للاعب
 const assignColor = (tag) => {
@@ -544,11 +413,9 @@ const assignColor = (tag) => {
     playerColors.value[tag] = selectedColor.value
   }
 }
-
 // اختيار جميع أعضاء الكلان باللون المحدد
 const selectAllClanMembers = (clanTag) => {
   if (!selectedColor.value) return
-
   const members = getMembersByClan(clanTag)
   members.forEach(member => {
     playerColors.value[member.tag] = selectedColor.value
@@ -573,3 +440,28 @@ const selectedPlayers = computed(() => {
   return grouped
 })
 </script>
+<style scoped>
+.panel {
+  background: #fff;
+  border: 1px solid #f1f1f4;
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+.btn-light {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1rem;
+  border-radius: 0.6rem;
+  border: 1px solid #f1f1f4;
+  background: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #1b1c31;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.btn-light:hover {
+  border-color: #e1e3ea;
+  background: #f9f9f9;
+}
+</style>

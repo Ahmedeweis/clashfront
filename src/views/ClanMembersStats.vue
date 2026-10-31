@@ -16,7 +16,8 @@
         :class="activePrimaryTag === clan.tag
           ? 'bg-gradient-to-br from-indigo-600 to-purple-700 border-yellow-400 shadow-yellow-400/30'
           : 'bg-gradient-to-br from-slate-800 to-slate-900 border-slate-600 hover:border-indigo-400'">
-        <img :src="clan.badge" alt="Badge" class="w-9 h-9 drop-shadow-md shrink-0" />
+        <img v-if="clanSummaries[clan.tag]?.badgeUrls" :src="clanSummaries[clan.tag].badgeUrls.medium" :alt="clan.name" class="w-9 h-9 object-contain drop-shadow-md shrink-0" />
+        <span v-else class="w-9 h-9 shrink-0 rounded-lg bg-gray-200 animate-pulse"></span>
         <div class="text-right overflow-hidden min-w-0">
           <h3 class="font-bold text-sm truncate"
             :class="activePrimaryTag === clan.tag ? 'text-yellow-300' : 'text-white'">{{ clan.name }}</h3>
@@ -984,10 +985,13 @@
   </section>
 </template>
 <script setup>
+import { getTownhallImage } from '../utils/townhall';
 import { ref, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import axios from 'axios'
 import { topClans } from '../constants/clans'
+import { useClanSummaries } from '../composables/useClanSummaries'
+const clanSummaries = useClanSummaries()
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import "../assets/fonts/Cairo-Regular-normal"
@@ -2143,22 +2147,6 @@ const sortedAttack = computed(() => {
     })
 })
 // Helper function to get Town Hall image
-const getTownhallImage = (level) => {
-  try {
-    // قائمة المستويات المتوفرة (6-18)
-    const availableLevels = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
-    // لو المستوى موجود في القائمة، استخدم الصورة المخصصة
-    if (availableLevels.includes(level)) {
-      return new URL(`../assets/townhalls/townhall${level}.png`, import.meta.url).href
-    }
-    // لو المستوى مش موجود (1-5 أو أي رقم غريب)، استخدم الصورة الافتراضية
-    return new URL(`../assets/townhalls/townhall_default.png`, import.meta.url).href
-  } catch (error) {
-    console.warn(`Failed to load townhall image for level ${level}:`, error)
-    // في حالة حدوث أي خطأ، استخدم الصورة الافتراضية
-    return new URL(`../assets/townhalls/townhall_default.png`, import.meta.url).href
-  }
-}
 // Helper for Score Colors
 const getScoreColor = (score) => {
   if (score >= 80) return 'text-green-400'

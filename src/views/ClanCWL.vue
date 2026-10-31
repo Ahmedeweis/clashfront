@@ -17,7 +17,8 @@
           @click="selectClan(clan.tag)"
           class="bg-gradient-to-br from-gray-800 to-gray-900 hover:from-blue-800 hover:to-blue-900 border-2 border-gray-600 hover:border-yellow-400 rounded-xl p-3 flex items-center gap-3 transition-all transform hover:scale-105 shadow-lg group"
         >
-          <img :src="clan.badge" alt="Badge" class="w-10 h-10 drop-shadow-md group-hover:scale-110 transition-transform" />
+          <img v-if="clanSummaries[clan.tag]?.badgeUrls" :src="clanSummaries[clan.tag].badgeUrls.medium" :alt="clan.name" class="w-10 h-10 shrink-0 object-contain drop-shadow-md group-hover:scale-110 transition-transform" />
+          <span v-else class="w-10 h-10 shrink-0 rounded-lg bg-white/10 animate-pulse"></span>
           <div class="text-right overflow-hidden">
             <h3 class="text-white font-bold text-sm truncate">{{ clan.name }}</h3>
             <p class="text-gray-400 text-xs truncate">{{ clan.tag }}</p>
@@ -288,6 +289,9 @@
 import { ref, computed } from "vue";
 import axios from "axios";
 import { topClans } from "../constants/clans";
+import { useClanSummaries } from "../composables/useClanSummaries";
+
+const clanSummaries = useClanSummaries();
 
 const clanTag = ref("#2PYCUY8RG");
 const cwlData = ref(null);

@@ -3,37 +3,37 @@ import ClanView from '../views/ClanView.vue'
 const routes = [
   {
     path: '/clan',
-    name: 'Clan',
+    name: 'Clan', meta: { title: 'الكلان' },
     component: ClanView
   },
   {
     path: '/player/:tag',
-    name: 'PlayerDetails',
+    name: 'PlayerDetails', meta: { title: 'اللاعب' },
     component: () => import('../views/PlayerDetails.vue'),
   },
   {
     path: '/ClanCWL',
-    name: 'ClanCWL',
+    name: 'ClanCWL', meta: { title: 'CWL League' },
     component: () => import('../views/ClanCWL.vue'),
   },
   {
     path: '/cwl/war/:warTag',
-    name: 'CWLWarDetails',
+    name: 'CWLWarDetails', meta: { title: 'تفاصيل الحرب' },
     component: () => import('../views/CWLWarDetails.vue')
   },
   {
     path: '/clan/:clanTag/stats',
-    name: 'ClanMembersStats',
+    name: 'ClanMembersStats', meta: { title: 'إحصائيات الأعضاء' },
     component: () => import('../views/ClanMembersStats.vue')
   },
   {
     path: "/all-clans",
-    name: "AllClans",
+    name: "AllClans", meta: { title: 'CWL Manage' },
     component: () => import("../views/AllClans.vue"),
   },
   {
     path: "/clan/:clanTag/war-log",
-    name: "ClanWarLog",
+    name: "ClanWarLog", meta: { title: 'سجل الحروب' },
     component: () => import("../views/ClanWarLog.vue"),
     props: true
   },
@@ -46,5 +46,9 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
+});
+// Browser tab title: "<page> | Clash System"
+router.afterEach((to) => {
+  document.title = to.meta.title ? `${to.meta.title} | Clash System` : 'Clash System';
 });
 export default router;

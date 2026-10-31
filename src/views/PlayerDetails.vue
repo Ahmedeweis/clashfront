@@ -8,65 +8,74 @@
   </div>
   <div v-else class="p-4 space-y-8 bg-gray-50">
     <!-- Player Header -->
-    <div class="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-[#DC2626]/40 group">
-      <!-- Gradient Animated Background -->
-      <div
-        class="absolute inset-0 bg-gradient-to-r from-[#0F172A] via-[#1e293b] to-[#DC2626] animate-gradient-x opacity-95">
-      </div>
-      <!-- Shine Effect -->
-      <div
-        class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none">
-        <div
-          class="absolute inset-0 bg-gradient-to-r from-transparent via-white/15 to-transparent skew-x-12 translate-x-[-150%] group-hover:translate-x-[150%] transition-transform duration-1000 ease-in-out">
+    <div class="mx-auto max-w-6xl rounded-2xl border border-[#f1f1f4] bg-white text-[#1b1c31] shadow-sm">
+      <div class="flex flex-col gap-6 p-6 md:flex-row md:items-center md:p-8">
+        <!-- Town Hall -->
+        <div class="flex h-28 w-28 shrink-0 items-center justify-center self-center rounded-2xl bg-[#f9f9f9] md:self-auto">
+          <img :src="getTownhallImage(player?.townHallLevel)" :alt="`TH${player?.townHallLevel}`" class="h-24 w-24 object-contain" />
         </div>
-      </div>
-      <!-- Overlay Pattern -->
-      <div
-        class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20 mix-blend-overlay">
-      </div>
-      <!-- Content -->
-      <div class="relative p-8 md:p-12 text-white flex flex-col md:flex-row items-center md:justify-between gap-6">
-        <!-- Player Info -->
-        <div class="text-center md:text-left">
-          <h1
-            class="text-5xl md:text-7xl font-black tracking-tighter drop-shadow-[0_5px_15px_rgba(0,0,0,0.5)] bg-clip-text text-transparent bg-gradient-to-b from-white to-gray-300">
-            {{ player?.name }}
-          </h1>
-          <div class="mt-2 flex flex-wrap justify-center md:justify-start items-center gap-3">
-            <span
-              class="px-3 py-1 bg-[#DC2626]/30 backdrop-blur-md rounded-lg text-lg font-mono text-white border border-[#DC2626]/50">{{
-                player?.tag }}</span>
-            <span class="text-xl md:text-2xl font-bold text-white/80 opacity-90">Level {{ player?.expLevel }}</span>
-          </div>
-          <div
-            class="mt-4 flex flex-wrap justify-center md:justify-start gap-4 text-sm md:text-base opacity-90 font-medium">
-            <span class="flex items-center gap-1">🏆 {{ player?.trophies }}</span>
-            <span class="flex items-center gap-1">⭐ {{ player?.warStars }} Stars</span>
-            <span class="flex items-center gap-1">⚔️ {{ player?.attackWins }} Wins</span>
+
+        <!-- Name, tag, chips -->
+        <div class="min-w-0 flex-1 space-y-3 text-center md:text-start">
+          <h1 class="break-words text-2xl font-extrabold md:text-3xl">{{ player?.name }}</h1>
+          <div class="flex flex-wrap items-center justify-center gap-2 md:justify-start">
+            <button type="button" title="Copy tag" @click="copyTag"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-[#f1f1f4] bg-[#f9f9f9] px-2.5 py-1 font-mono text-sm font-semibold text-[#DC2626] transition-colors hover:border-[#DC2626]/30">
+              {{ player?.tag }}
+              <svg v-if="!tagCopied" class="h-3.5 w-3.5 text-[#99a1b7]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" />
+              </svg>
+              <svg v-else class="h-3.5 w-3.5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </button>
+            <span class="rounded-lg bg-[#f9f9f9] px-2.5 py-1 text-sm font-medium text-[#78829d]">Level {{ player?.expLevel }}</span>
+            <span class="rounded-lg bg-[#f9f9f9] px-2.5 py-1 text-sm font-medium text-[#78829d]">TH {{ player?.townHallLevel }}</span>
+            <span v-if="player?.role" class="rounded-lg bg-[#f9f9f9] px-2.5 py-1 text-sm font-medium text-[#78829d]">{{ roleLabel }}</span>
+            <router-link v-if="player?.clan" :to="{ name: 'Clan', query: { tag: player.clan.tag.replace('#', '') } }"
+              class="inline-flex items-center gap-1.5 rounded-lg bg-[#f9f9f9] px-2.5 py-1 text-sm font-semibold text-[#4b5675] transition-colors hover:text-[#DC2626]">
+              <img :src="player.clan.badgeUrls.small" alt="" class="h-5 w-5 object-contain" />
+              {{ player.clan.name }}
+            </router-link>
           </div>
         </div>
-        <!-- Major Stats Grid -->
-        <div class="grid grid-cols-2 gap-4">
-          <div
-            class="bg-white/10 backdrop-blur-xl rounded-2xl p-4 border border-white/20 hover:bg-white/20 transition-colors shadow-inner">
-            <p class="text-[10px] uppercase tracking-widest opacity-70">Best Cups</p>
-            <p class="text-2xl font-black text-yellow-400 leading-tight">{{ player?.bestTrophies }}</p>
+
+        <!-- League -->
+        <div v-if="player?.leagueTier"
+          class="flex shrink-0 items-center gap-3 self-center rounded-xl border border-[#f1f1f4] bg-[#f9f9f9] px-4 py-3 md:self-auto">
+          <img :src="player.leagueTier.iconUrls.small" alt="" class="h-12 w-12 object-contain" />
+          <div>
+            <p class="text-xs font-medium text-[#99a1b7]">League</p>
+            <p class="text-sm font-bold">{{ player.leagueTier.name }}</p>
           </div>
-          <div
-            class="bg-white/10 backdrop-blur-xl rounded-2xl p-4 border border-white/20 hover:bg-white/20 transition-colors shadow-inner">
-            <p class="text-[10px] uppercase tracking-widest opacity-70">War Stars</p>
-            <p class="text-2xl font-black text-[#DC2626] leading-tight">{{ player?.warStars }}</p>
-          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid grid-cols-2 border-t border-[#f1f1f4] sm:grid-cols-3 md:grid-cols-6">
+        <div v-for="stat in headerStats" :key="stat.label" class="px-5 py-4 text-center">
+          <p class="text-xs font-medium text-[#99a1b7]">{{ stat.label }}</p>
+          <p class="mt-0.5 text-xl font-extrabold">{{ stat.value }}</p>
         </div>
       </div>
     </div>
     <!-- Heroes with Equipment -->
-    <div v-if="player?.heroes && player?.heroes.length"
+    <div v-if="player?.heroes && player?.heroes.length" ref="equipmentSection"
       class="bg-white p-8 space-y-10 rounded-3xl border border-gray-200 shadow-md overflow-hidden relative">
-      <h2
-        class="text-3xl font-black text-center mb-10 text-[#0F172A] uppercase tracking-widest border-b border-gray-100 pb-4">
-        🦸 <span class="text-[#DC2626]">Heroes</span> & Equipment
-      </h2>
+      <div dir="rtl" class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-4">
+        <h2 class="text-2xl font-extrabold text-[#1b1c31]">
+          معدات اللاعب <span class="text-[#DC2626]">{{ player?.name }}</span>
+        </h2>
+        <!-- Hidden in the screenshot itself -->
+        <button type="button" data-no-capture @click="downloadEquipmentScreenshot" :disabled="capturing"
+          class="inline-flex items-center gap-2 rounded-lg border border-[#f1f1f4] bg-white px-3 py-2 text-sm font-bold text-[#1b1c31] transition-colors hover:border-[#e1e3ea] hover:bg-[#f9f9f9]">
+          <svg class="h-4 w-4 text-[#DC2626]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 0 1 2-2h1.5l1.5-2h8l1.5 2H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z" />
+            <circle cx="12" cy="13" r="3.5" />
+          </svg>
+          {{ capturing ? 'جارٍ التصوير...' : 'سكرين شوت' }}
+        </button>
+      </div>
       <div class="flex flex-wrap justify-center w-full gap-4">
         <div
           v-for="hero in [...player?.heroes].sort((a, b) => b.level - a.level).filter(h => h.name !== 'Battle Machine' && h.name !== 'Battle Copter')"
@@ -114,6 +123,75 @@
           </div>
         </div>
       </div>
+    </div>
+    <!-- Troops, spells, pets... (one block for every category) -->
+    <div class="mx-auto max-w-6xl space-y-6">
+      <!-- Export all -->
+      <div dir="rtl" class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-xl font-extrabold text-[#1b1c31]">جيش اللاعب</h2>
+        <button type="button" @click="downloadUnitsPdf(unitSections.map((s) => s.key))" :disabled="!!exporting"
+          class="unit-btn">
+          <img src="/pdf.svg" alt="" class="h-5 w-5" />
+          {{ exporting === 'all' ? 'جارٍ التجهيز...' : 'تحميل الكل PDF' }}
+        </button>
+      </div>
+
+      <section v-for="section in unitSections" :key="section.key" :ref="(el) => (sectionRefs[section.key] = el)"
+        class="rounded-2xl border border-[#f1f1f4] bg-white p-5 shadow-sm md:p-6">
+        <div dir="rtl" class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#f1f1f4] pb-4">
+          <div>
+            <h3 class="text-lg font-extrabold text-[#1b1c31]">
+              {{ section.icon }} {{ section.title }}
+              <span class="text-[#DC2626]">· {{ player?.name }}</span>
+            </h3>
+            <p class="mt-0.5 text-sm text-[#78829d]">
+              <template v-if="section.key === 'super'">مستواها بيتبع مستوى الجندي الأساسي</template>
+              <template v-else-if="section.remaining">باقي {{ section.remaining }} ترقية</template>
+              <template v-else>✅ كله ماكس</template>
+            </p>
+          </div>
+          <div data-no-capture class="flex gap-2">
+            <button type="button" @click="downloadSectionPng(section)" :disabled="!!exporting" class="unit-btn">
+              <svg class="h-4 w-4 text-[#DC2626]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 0 1 2-2h1.5l1.5-2h8l1.5 2H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z" />
+                <circle cx="12" cy="13" r="3.5" />
+              </svg>
+              صورة
+            </button>
+            <button type="button" @click="downloadUnitsPdf([section.key])" :disabled="!!exporting" class="unit-btn">
+              <img src="/pdf.svg" alt="" class="h-4 w-4" />
+              {{ exporting === section.key ? '...' : 'PDF' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-3">
+          <div v-for="unit in section.items" :key="unit.name"
+            class="group relative bg-gray-50 border border-gray-200 rounded-xl p-2 shadow-sm hover:shadow-md hover:border-[#DC2626]/40 transition-all duration-300 transform hover:-translate-y-1 hover:scale-105">
+            <div v-if="unit.active" class="absolute -top-1 -right-1 z-10">
+              <span class="bg-[#DC2626] text-white text-[8px] font-black px-1 py-0.5 rounded-full shadow-md animate-pulse">ACTIVE</span>
+            </div>
+            <div class="absolute top-1 left-1 z-10">
+              <span class="text-[9px] font-bold px-1.5 py-0.5 rounded shadow-sm"
+                :class="unit.isMax ? 'bg-yellow-400 text-black' : 'bg-[#0F172A] text-white'">
+                {{ unit.levelText }}
+              </span>
+            </div>
+            <div class="flex justify-center items-center h-14 mb-1">
+              <img :src="unit.image" :alt="unit.name"
+                class="w-12 h-12 object-contain transition-transform duration-300 group-hover:scale-125 drop-shadow-md"
+                :class="{ 'opacity-50 grayscale': unit.level === 0 }" />
+            </div>
+            <h3 class="text-center text-[#0F172A] font-bold text-[10px] mb-1 truncate group-hover:text-[#DC2626] transition-colors">
+              {{ unit.name }}</h3>
+            <div v-if="unit.maxLevel" class="w-full bg-gray-200 rounded-full h-1 overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-500"
+                :class="unit.isMax ? 'bg-yellow-400' : 'bg-[#DC2626]'"
+                :style="{ width: `${(unit.level / unit.maxLevel) * 100}%` }"></div>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
     <!-- Clan Info -->
     <div v-if="player?.clan"
@@ -278,471 +356,6 @@
         </div>
       </div>
     </div>
-    <!-- ⚔️ HOME VILLAGE TROOPS -->
-    <div
-      v-if="player?.troops && player?.troops.filter(t => t.village === 'home' && !isSuperTroop(t.name) && !isSiegeMachine(t.name) && !isHeroPet(t.name)).length > 0"
-      class="bg-white p-8 rounded-3xl shadow-md border border-gray-200">
-      <h2 class="text-2xl font-black text-center mb-8 text-[#0F172A] border-b border-gray-100 pb-4">
-        ⚔️ <span class="text-[#DC2626]">Home Village Troops</span>
-        <span class="text-base block mt-2 text-gray-500 font-medium">
-          (باقي {{getRemainingUpgrades(player?.troops.filter(t => t.village === 'home' && !isSuperTroop(t.name) &&
-            !isSiegeMachine(t.name) && !isHeroPet(t.name)))}} ترقية)
-        </span>
-      </h2>
-      <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-3">
-        <div
-          v-for="troop in player?.troops.filter(t => t.village === 'home' && !isSuperTroop(t.name) && !isSiegeMachine(t.name) && !isHeroPet(t.name))"
-          :key="troop.name"
-          class="group relative bg-gray-50 border border-gray-200 rounded-xl p-2 shadow-sm hover:shadow-md hover:border-[#DC2626]/40 transition-all duration-300 transform hover:-translate-y-1 hover:scale-105">
-          <div class="absolute top-1 left-1 z-10">
-            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded shadow-sm"
-              :class="troop.level === troop.maxLevel ? 'bg-yellow-400 text-black' : 'bg-[#0F172A] text-white'">
-              {{ troop.level }}/{{ troop.maxLevel }}
-            </span>
-          </div>
-          <div class="flex justify-center items-center h-14 mb-1">
-            <img :src="getTroopImageUrl(troop.name) || '/Clans/troops/default.png'" :alt="troop.name"
-              class="w-12 h-12 object-contain transition-transform duration-300 group-hover:scale-125 drop-shadow-md"
-              :class="{ 'opacity-50 grayscale': troop.level === 0 }" />
-          </div>
-          <h3
-            class="text-center text-[#0F172A] font-bold text-[10px] mb-1 truncate group-hover:text-[#DC2626] transition-colors">
-            {{ troop.name }}</h3>
-          <div class="w-full bg-gray-200 rounded-full h-1 overflow-hidden">
-            <div class="h-full rounded-full transition-all duration-500"
-              :class="troop.level === troop.maxLevel ? 'bg-yellow-400' : 'bg-[#DC2626]'"
-              :style="{ width: `${(troop.level / troop.maxLevel) * 100}%` }"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <!-- ⭐ SUPER TROOPS -->
-    <div v-if="player?.troops && player?.troops.filter(t => isSuperTroop(t.name)).length > 0"
-      class="bg-white p-8 rounded-3xl shadow-md border border-gray-200">
-      <h2 class="text-2xl font-black text-center mb-8 text-[#0F172A] border-b border-gray-100 pb-4">
-        ⭐ <span class="text-[#DC2626]">Super Troops</span>
-        <span class="text-base block mt-2 text-gray-500 font-medium">(باقي {{
-          getRemainingUpgrades(player?.troops.filter(t => isSuperTroop(t.name)))}} ترقية)</span>
-      </h2>
-      <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-3">
-        <div v-for="troop in player?.troops.filter(t => isSuperTroop(t.name))" :key="troop.name"
-          class="group relative bg-gray-50 border border-gray-200 rounded-xl p-2 shadow-sm hover:shadow-md hover:border-[#DC2626]/40 transition-all duration-300 transform hover:-translate-y-1 hover:scale-105">
-          <div v-if="troop.superTroopIsActive" class="absolute -top-1 -right-1 z-10">
-            <span
-              class="bg-[#DC2626] text-white text-[8px] font-black px-1 py-0.5 rounded-full shadow-md animate-pulse">ACTIVE</span>
-          </div>
-          <div class="absolute top-1 left-1 z-10">
-            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded shadow-sm"
-              :class="troop.level === troop.maxLevel ? 'bg-yellow-400 text-black' : 'bg-[#0F172A] text-white'">
-              {{ troop.level }}/{{ troop.maxLevel }}
-            </span>
-          </div>
-          <div class="flex justify-center items-center h-14 mb-1">
-            <img :src="getTroopImageUrl(troop.name) || '/Clans/troops/default.png'" :alt="troop.name"
-              class="w-12 h-12 object-contain transition-transform duration-300 group-hover:scale-125 drop-shadow-md"
-              :class="{ 'opacity-50 grayscale': troop.level === 0 }" />
-          </div>
-          <h3
-            class="text-center text-[#0F172A] font-bold text-[10px] mb-1 truncate group-hover:text-[#DC2626] transition-colors">
-            {{ troop.name }}</h3>
-          <div class="w-full bg-gray-200 rounded-full h-1 overflow-hidden">
-            <div class="h-full rounded-full transition-all duration-500"
-              :class="troop.level === troop.maxLevel ? 'bg-yellow-400' : 'bg-[#DC2626]'"
-              :style="{ width: `${(troop.level / troop.maxLevel) * 100}%` }"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <!-- 🏗️ SIEGE MACHINES -->
-    <div v-if="player?.troops && player?.troops.filter(t => isSiegeMachine(t.name)).length > 0"
-      class="bg-white p-8 rounded-3xl shadow-md border border-gray-200">
-      <h2 class="text-2xl font-black text-center mb-8 text-[#0F172A] border-b border-gray-100 pb-4">
-        🏗️ <span class="text-[#DC2626]">Siege Machines</span>
-        <span class="text-base block mt-2 text-gray-500 font-medium">(باقي {{
-          getRemainingUpgrades(player?.troops.filter(t => isSiegeMachine(t.name)))}} ترقية)</span>
-      </h2>
-      <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-3">
-        <div v-for="troop in player?.troops.filter(t => isSiegeMachine(t.name))" :key="troop.name"
-          class="group relative bg-gray-50 border border-gray-200 rounded-xl p-2 shadow-sm hover:shadow-md hover:border-[#DC2626]/40 transition-all duration-300 transform hover:-translate-y-1 hover:scale-105">
-          <div class="absolute top-1 left-1 z-10">
-            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded shadow-sm"
-              :class="troop.level === troop.maxLevel ? 'bg-yellow-400 text-black' : 'bg-[#0F172A] text-white'">
-              {{ troop.level }}/{{ troop.maxLevel }}
-            </span>
-          </div>
-          <div class="flex justify-center items-center h-14 mb-1">
-            <img :src="getTroopImageUrl(troop.name) || '/Clans/troops/default.png'" :alt="troop.name"
-              class="w-12 h-12 object-contain transition-transform duration-300 group-hover:scale-125 drop-shadow-md"
-              :class="{ 'opacity-50 grayscale': troop.level === 0 }" />
-          </div>
-          <h3
-            class="text-center text-[#0F172A] font-bold text-[10px] mb-1 truncate group-hover:text-[#DC2626] transition-colors">
-            {{ troop.name }}</h3>
-          <div class="w-full bg-gray-200 rounded-full h-1 overflow-hidden">
-            <div class="h-full rounded-full transition-all duration-500"
-              :class="troop.level === troop.maxLevel ? 'bg-yellow-400' : 'bg-[#DC2626]'"
-              :style="{ width: `${(troop.level / troop.maxLevel) * 100}%` }"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <!-- 🐾 HERO PETS -->
-    <div v-if="player?.troops && player?.troops.filter(t => isHeroPet(t.name)).length > 0"
-      class="bg-white p-8 rounded-3xl shadow-md border border-gray-200">
-      <h2 class="text-2xl font-black text-center mb-8 text-[#0F172A] border-b border-gray-100 pb-4">
-        🐾 <span class="text-[#DC2626]">Hero Pets</span>
-        <span class="text-base block mt-2 text-gray-500 font-medium">(باقي {{
-          getRemainingUpgrades(player?.troops.filter(t => isHeroPet(t.name)))}} ترقية)</span>
-      </h2>
-      <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-3">
-        <div v-for="troop in player?.troops.filter(t => isHeroPet(t.name))" :key="troop.name"
-          class="group relative bg-gray-50 border border-gray-200 rounded-xl p-2 shadow-sm hover:shadow-md hover:border-[#DC2626]/40 transition-all duration-300 transform hover:-translate-y-1 hover:scale-105">
-          <div class="absolute top-1 left-1 z-10">
-            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded shadow-sm"
-              :class="troop.level === troop.maxLevel ? 'bg-yellow-400 text-black' : 'bg-[#0F172A] text-white'">
-              {{ troop.level }}/{{ troop.maxLevel }}
-            </span>
-          </div>
-          <div class="flex justify-center items-center h-14 mb-1">
-            <img :src="getTroopImageUrl(troop.name) || '/Clans/troops/default.png'" :alt="troop.name"
-              class="w-12 h-12 object-contain transition-transform duration-300 group-hover:scale-125 drop-shadow-md"
-              :class="{ 'opacity-50 grayscale': troop.level === 0 }" />
-          </div>
-          <h3
-            class="text-center text-[#0F172A] font-bold text-[10px] mb-1 truncate group-hover:text-[#DC2626] transition-colors">
-            {{ troop.name }}</h3>
-          <div class="w-full bg-gray-200 rounded-full h-1 overflow-hidden">
-            <div class="h-full rounded-full transition-all duration-500"
-              :class="troop.level === troop.maxLevel ? 'bg-yellow-400' : 'bg-[#DC2626]'"
-              :style="{ width: `${(troop.level / troop.maxLevel) * 100}%` }"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <!-- 🛠️ BUILDER BASE TROOPS -->
-    <div v-if="player?.troops && player?.troops.filter(t => t.village === 'builderBase').length > 0"
-      class="bg-white p-8 rounded-3xl shadow-md border border-gray-200">
-      <h2 class="text-2xl font-black text-center mb-8 text-[#0F172A] border-b border-gray-100 pb-4">
-        🛠️ <span class="text-[#DC2626]">Builder Base Troops</span>
-        <span class="text-base block mt-2 text-gray-500 font-medium">(باقي {{
-          getRemainingUpgrades(player?.troops.filter(t => t.village === 'builderBase'))}} ترقية)</span>
-      </h2>
-      <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-3">
-        <div v-for="troop in player?.troops.filter(t => t.village === 'builderBase')" :key="troop.name"
-          class="group relative bg-gray-50 border border-gray-200 rounded-xl p-2 shadow-sm hover:shadow-md hover:border-[#DC2626]/40 transition-all duration-300 transform hover:-translate-y-1 hover:scale-105">
-          <div class="absolute top-1 left-1 z-10">
-            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded shadow-sm"
-              :class="troop.level === troop.maxLevel ? 'bg-yellow-400 text-black' : 'bg-[#0F172A] text-white'">
-              {{ troop.level }}/{{ troop.maxLevel }}
-            </span>
-          </div>
-          <div class="flex justify-center items-center h-14 mb-1">
-            <img :src="getTroopImageUrl(troop.name) || '/Clans/troops/default.png'" :alt="troop.name"
-              class="w-12 h-12 object-contain transition-transform duration-300 group-hover:scale-125 drop-shadow-md"
-              :class="{ 'opacity-50 grayscale': troop.level === 0 }" />
-          </div>
-          <h3
-            class="text-center text-[#0F172A] font-bold text-[10px] mb-1 truncate group-hover:text-[#DC2626] transition-colors">
-            {{ troop.name }}</h3>
-          <div class="w-full bg-gray-200 rounded-full h-1 overflow-hidden">
-            <div class="h-full rounded-full transition-all duration-500"
-              :class="troop.level === troop.maxLevel ? 'bg-yellow-400' : 'bg-[#DC2626]'"
-              :style="{ width: `${(troop.level / troop.maxLevel) * 100}%` }"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <h2
-      class="text-4xl font-black text-center mb-8 text-transparent bg-clip-text bg-gradient-to-r from-white via-gray-200 to-[#DC2626] drop-shadow-lg">
-      {{ player?.name }} ⭐ SUPER TROOPS
-      <span class="text-2xl block mt-2 text-white/80">
-        (باقي {{getRemainingUpgrades(player?.troops.filter(t => isSuperTroop(t.name)))}} ترقية)
-      </span>
-    </h2>
-    <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-3">
-      <div v-for="troop in player?.troops.filter(t => isSuperTroop(t.name))" :key="troop.name"
-        class="group relative bg-gradient-to-br from-gray-900/90 via-gray-800/80 to-black/90 backdrop-blur-md rounded-xl p-2 shadow-lg hover:shadow-xl hover:shadow-yellow-500/50 transition-all duration-300 transform hover:-translate-y-1 hover:scale-105 border border-gray-700 hover:border-yellow-500">
-        <div v-if="troop.superTroopIsActive" class="absolute -top-1 -right-1 z-10">
-          <span
-            class="bg-gradient-to-r from-red-500 to-orange-500 text-white text-[8px] font-black px-1 py-0.5 rounded-full shadow-md animate-pulse">ACTIVE</span>
-        </div>
-        <div class="absolute top-1 left-1 z-10">
-          <span class="text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow-md"
-            :class="troop.level === troop.maxLevel ? 'bg-gradient-to-r from-yellow-400 to-yellow-600 text-black' : 'bg-black/70'">
-            {{ troop.level }}/{{ troop.maxLevel }}
-          </span>
-        </div>
-        <div class="flex justify-center items-center h-14 mb-1">
-          <img :src="getTroopImageUrl(troop.name) || '/Clans/troops/default.png'" :alt="troop.name"
-            class="w-12 h-12 object-contain transition-transform duration-300 group-hover:scale-125 group-hover:rotate-12 drop-shadow-xl"
-            :class="{ 'opacity-50 grayscale': troop.level === 0 }" />
-        </div>
-        <h3
-          class="text-center text-white font-bold text-[10px] mb-1 truncate group-hover:text-yellow-300 transition-colors">
-          {{ troop.name }}</h3>
-        <div class="w-full bg-gray-700 rounded-full h-1 overflow-hidden">
-          <div class="h-full rounded-full transition-all duration-500"
-            :class="troop.level === troop.maxLevel ? 'bg-gradient-to-r from-yellow-400 to-yellow-600' : 'bg-gradient-to-r from-orange-400 to-yellow-600'"
-            :style="{ width: `${(troop.level / troop.maxLevel) * 100}%` }"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <!-- 🏗️ SIEGE MACHINES -->
-  <div v-if="siegeMachines.length > 0" class="bg-[#0F172A] p-8 rounded-3xl shadow-2xl border-4 border-white/10">
-    <h2
-      class="text-4xl font-black text-center mb-8 text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-300 drop-shadow-lg">
-      {{ player?.name }} 🏗️ SIEGE MACHINES
-      <span class="text-2xl block mt-2 text-white/80">
-        (باقي {{ getRemainingUpgrades(siegeMachines) }} ترقية)
-      </span>
-    </h2>
-    <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-3">
-      <div v-for="troop in siegeMachines" :key="troop.name"
-        class="group relative bg-gradient-to-br from-gray-900/90 via-gray-800/80 to-black/90 backdrop-blur-md rounded-xl p-2 shadow-lg hover:shadow-xl hover:shadow-zinc-500/50 transition-all duration-300 transform hover:-translate-y-1 hover:scale-105 border border-gray-700 hover:border-zinc-500">
-        <div class="absolute top-1 left-1 z-10">
-          <span class="text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow-md"
-            :class="troop.level === troop.maxLevel ? 'bg-gradient-to-r from-yellow-400 to-yellow-600 text-black' : 'bg-black/70'">
-            {{ troop.level }}/{{ troop.maxLevel }}
-          </span>
-        </div>
-        <div class="flex justify-center items-center h-14 mb-1">
-          <img :src="getTroopImageUrl(troop.name) || '/Clans/troops/default.png'" :alt="troop.name"
-            class="w-12 h-12 object-contain transition-transform duration-300 group-hover:scale-125 group-hover:rotate-12 drop-shadow-xl"
-            :class="{ 'opacity-50 grayscale': troop.level === 0 }" />
-        </div>
-        <h3
-          class="text-center text-white font-bold text-[10px] mb-1 truncate group-hover:text-zinc-300 transition-colors">
-          {{ troop.name }}</h3>
-        <div class="w-full bg-gray-700 rounded-full h-1 overflow-hidden">
-          <div class="h-full rounded-full transition-all duration-500"
-            :class="troop.level === troop.maxLevel ? 'bg-gradient-to-r from-yellow-400 to-yellow-600' : 'bg-gradient-to-r from-gray-400 to-zinc-600'"
-            :style="{ width: `${(troop.level / troop.maxLevel) * 100}%` }"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <!-- 🐾 HERO PETS -->
-  <div v-if="player?.troops && player?.troops.filter(t => isHeroPet(t.name)).length > 0"
-    class="bg-[#1e293b] p-8 rounded-3xl shadow-2xl border-4 border-[#DC2626]/30">
-    <h2
-      class="text-4xl font-black text-center mb-8 text-transparent bg-clip-text bg-gradient-to-r from-white to-[#DC2626] drop-shadow-lg">
-      {{ player?.name }} 🐾 HERO PETS
-      <span class="text-2xl block mt-2 text-white/80">
-        (باقي {{getRemainingUpgrades(player?.troops.filter(t => isHeroPet(t.name)))}} ترقية)
-      </span>
-    </h2>
-    <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-3">
-      <div v-for="troop in player?.troops.filter(t => isHeroPet(t.name))" :key="troop.name"
-        class="group relative bg-gradient-to-br from-gray-900/90 via-gray-800/80 to-black/90 backdrop-blur-md rounded-xl p-2 shadow-lg hover:shadow-xl hover:shadow-teal-500/50 transition-all duration-300 transform hover:-translate-y-1 hover:scale-105 border border-gray-700 hover:border-teal-500">
-        <div class="absolute top-1 left-1 z-10">
-          <span class="text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow-md"
-            :class="troop.level === troop.maxLevel ? 'bg-gradient-to-r from-yellow-400 to-yellow-600 text-black' : 'bg-black/70'">
-            {{ troop.level }}/{{ troop.maxLevel }}
-          </span>
-        </div>
-        <div class="flex justify-center items-center h-14 mb-1">
-          <img :src="getTroopImageUrl(troop.name) || '/Clans/troops/default.png'" :alt="troop.name"
-            class="w-12 h-12 object-contain transition-transform duration-300 group-hover:scale-125 group-hover:rotate-12 drop-shadow-xl"
-            :class="{ 'opacity-50 grayscale': troop.level === 0 }" />
-        </div>
-        <h3
-          class="text-center text-white font-bold text-[10px] mb-1 truncate group-hover:text-teal-300 transition-colors">
-          {{ troop.name }}</h3>
-        <div class="w-full bg-gray-700 rounded-full h-1 overflow-hidden">
-          <div class="h-full rounded-full transition-all duration-500"
-            :class="troop.level === troop.maxLevel ? 'bg-gradient-to-r from-yellow-400 to-yellow-600' : 'bg-gradient-to-r from-teal-400 to-emerald-600'"
-            :style="{ width: `${(troop.level / troop.maxLevel) * 100}%` }"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <!-- 🛠️ BUILDER BASE TROOPS -->
-  <div v-if="player?.troops && player?.troops.filter(t => t.village === 'builderBase').length > 0"
-    class="bg-[#0F172A] p-8 rounded-3xl shadow-2xl border-4 border-[#DC2626]/40">
-    <h2
-      class="text-4xl font-black text-center mb-8 text-transparent bg-clip-text bg-gradient-to-r from-white to-[#DC2626] drop-shadow-lg leading-normal">
-      🛠️ BUILDER BASE TROOPS
-      <span class="text-2xl block mt-2 text-white/80">
-        (باقي {{getRemainingUpgrades(player?.troops.filter(t => t.village === 'builderBase'))}} ترقية)
-      </span>
-    </h2>
-    <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-3">
-      <div v-for="troop in player?.troops.filter(t => t.village === 'builderBase')" :key="troop.name"
-        class="group relative bg-gradient-to-br from-gray-900/90 via-gray-800/80 to-black/90 backdrop-blur-md rounded-xl p-2 shadow-lg hover:shadow-xl hover:shadow-orange-500/50 transition-all duration-300 transform hover:-translate-y-1 hover:scale-105 border border-gray-700 hover:border-orange-500">
-        <div class="absolute top-1 left-1 z-10">
-          <span class="text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow-md"
-            :class="troop.level === troop.maxLevel ? 'bg-gradient-to-r from-yellow-400 to-yellow-600 text-black' : 'bg-black/70'">
-            {{ troop.level }}/{{ troop.maxLevel }}
-          </span>
-        </div>
-        <div class="flex justify-center items-center h-14 mb-1">
-          <img :src="getTroopImageUrl(troop.name) || '/Clans/troops/default.png'" :alt="troop.name"
-            class="w-12 h-12 object-contain transition-transform duration-300 group-hover:scale-125 group-hover:rotate-12 drop-shadow-xl"
-            :class="{ 'opacity-50 grayscale': troop.level === 0 }" />
-        </div>
-        <h3
-          class="text-center text-white font-bold text-[10px] mb-1 truncate group-hover:text-orange-300 transition-colors">
-          {{ troop.name }}</h3>
-        <div class="w-full bg-gray-700 rounded-full h-1 overflow-hidden">
-          <div class="h-full rounded-full transition-all duration-500"
-            :class="troop.level === troop.maxLevel ? 'bg-gradient-to-r from-yellow-400 to-yellow-600' : 'bg-gradient-to-r from-orange-400 to-amber-600'"
-            :style="{ width: `${(troop.level / troop.maxLevel) * 100}%` }"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <!-- Home Village Spells -->
-  <div v-if="player?.troops && player?.troops.filter(s => s.village === 'home').length > 0"
-    class="bg-white p-8 rounded-3xl shadow-md border border-gray-200">
-    <h2 class="text-2xl font-black text-center mb-8 text-[#0F172A] border-b border-gray-100 pb-4">
-      🔮 <span class="text-[#DC2626]">Home Village Spells</span>
-      <span class="text-base block mt-2 text-gray-500 font-medium">(باقي {{getRemainingUpgrades(player?.spells.filter(s => s.village === 'home'))}} ترقية)</span>
-    </h2>
-    <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3">
-      <div v-for="spell in player?.spells.filter(s => s.village === 'home')" :key="spell.name"
-        class="group relative bg-gray-50 border border-gray-200 rounded-xl p-2 shadow-sm hover:shadow-md hover:border-[#DC2626]/40 transition-all duration-300 transform hover:-translate-y-1 hover:scale-105">
-        <!-- Level Badge -->
-        <div class="absolute top-1 left-1 z-10">
-          <span class="text-[9px] font-bold px-1.5 py-0.5 rounded shadow-sm"
-            :class="spell.level === spell.maxLevel ? 'bg-yellow-400 text-black' : 'bg-[#0F172A] text-white'">
-            {{ spell.level }}/{{ spell.maxLevel }}
-          </span>
-        </div>
-        <!-- Spell Image -->
-        <div class="flex justify-center items-center h-14 mb-1">
-          <img :src="getSpellImageUrl(spell.name)" :alt="spell.name"
-            class="w-12 h-12 object-contain transition-transform duration-300 group-hover:scale-125 drop-shadow-md"
-            :class="{ 'opacity-50 grayscale': spell.level === 0 }" />
-        </div>
-        <!-- Spell Name -->
-        <h3
-          class="text-center text-[#0F172A] font-bold text-[10px] mb-1 truncate group-hover:text-[#DC2626] transition-colors">
-          {{ spell.name }}
-        </h3>
-        <!-- Progress Bar -->
-        <div class="w-full bg-gray-200 rounded-full h-1 overflow-hidden">
-          <div class="h-full rounded-full transition-all duration-500"
-            :class="spell.level === spell.maxLevel ? 'bg-yellow-400' : 'bg-[#DC2626]'"
-            :style="{ width: `${(spell.level / spell.maxLevel) * 100}%` }"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <!-- Builder Base Spells -->
-  <div v-if="player?.spells   && player?.spells.filter(s => s.village === 'builderBase').length > 0"
-    class="bg-white p-8 rounded-3xl shadow-md border border-gray-200">
-    <h2 class="text-2xl font-black text-center mb-8 text-[#0F172A] border-b border-gray-100 pb-4">
-      🔮 <span class="text-[#DC2626]">Builder Base Spells</span>
-      <span class="text-base block mt-2 text-gray-500 font-medium">(باقي {{getRemainingUpgrades(player?.spells.filter(s => s.village === 'builderBase'))}} ترقية)</span>
-    </h2>
-    <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-10 gap-3">
-      <div v-for="spell in player?.spells.filter(s => s.village === 'builderBase')" :key="spell.name"
-        class="group relative bg-gray-50 border border-gray-200 rounded-xl p-2 shadow-sm hover:shadow-md hover:border-[#DC2626]/40 transition-all duration-300 transform hover:-translate-y-1 hover:scale-105">
-        <!-- Level Badge -->
-        <div class="absolute top-1 left-1 z-10">
-          <span class="text-[9px] font-bold px-1.5 py-0.5 rounded shadow-sm"
-            :class="spell.level === spell.maxLevel ? 'bg-yellow-400 text-black' : 'bg-[#0F172A] text-white'">
-            {{ spell.level }}/{{ spell.maxLevel }}
-          </span>
-        </div>
-        <!-- Spell Image -->
-        <div class="flex justify-center items-center h-14 mb-1">
-          <img :src="getSpellImageUrl(spell.name)" :alt="spell.name"
-            class="w-12 h-12 object-contain transition-transform duration-300 group-hover:scale-125 drop-shadow-md"
-            :class="{ 'opacity-50 grayscale': spell.level === 0 }" />
-        </div>
-        <!-- Spell Name -->
-        <h3
-          class="text-center text-[#0F172A] font-bold text-[10px] mb-1 truncate group-hover:text-[#DC2626] transition-colors">
-          {{ spell.name }}
-        </h3>
-        <!-- Progress Bar -->
-        <div class="w-full bg-gray-200 rounded-full h-1 overflow-hidden">
-          <div class="h-full rounded-full transition-all duration-500"
-            :class="spell.level === spell.maxLevel ? 'bg-yellow-400' : 'bg-[#DC2626]'"
-            :style="{ width: `${(spell.level / spell.maxLevel) * 100}%` }"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <h2
-    class="text-4xl font-black text-center mb-8 text-transparent bg-clip-text bg-gradient-to-r from-white to-[#DC2626] drop-shadow-lg">
-    {{ player?.name }} 🔮 HOME VILLAGE SPELLS
-    <span class="text-2xl block mt-2 text-white/80">
-      (باقي {{getRemainingUpgrades(player?.spells.filter(s => s.village === 'home'))}} ترقية)
-    </span>
-  </h2>
-  <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3">
-    <div v-for="spell in player?.spells.filter(s => s.village === 'home')" :key="spell.name"
-      class="group relative bg-gradient-to-br from-gray-900/90 via-gray-800/80 to-black/90 backdrop-blur-md rounded-xl p-2 shadow-lg hover:shadow-xl hover:shadow-purple-500/50 transition-all duration-300 transform hover:-translate-y-1 hover:scale-105 border border-gray-700 hover:border-purple-500">
-      <!-- Level Badge -->
-      <div class="absolute top-1 left-1 z-10">
-        <span class="text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow-md"
-          :class="spell.level === spell.maxLevel ? 'bg-gradient-to-r from-yellow-400 to-yellow-600 text-black' : 'bg-black/70'">
-          {{ spell.level }}/{{ spell.maxLevel }}
-        </span>
-      </div>
-      <!-- Spell Image -->
-      <div class="flex justify-center items-center h-14 mb-1">
-        <img :src="getSpellImageUrl(spell.name)" :alt="spell.name"
-          class="w-12 h-12 object-contain transition-transform duration-300 group-hover:scale-125 group-hover:rotate-12 drop-shadow-xl"
-          :class="{ 'opacity-50 grayscale': spell.level === 0 }" />
-      </div>
-      <!-- Spell Name -->
-      <h3
-        class="text-center text-white font-bold text-[10px] mb-1 truncate group-hover:text-cyan-300 transition-colors">
-        {{ spell.name }}
-      </h3>
-      <!-- Progress Bar -->
-      <div class="w-full bg-gray-700 rounded-full h-1 overflow-hidden">
-        <div class="h-full rounded-full transition-all duration-500"
-          :class="spell.level === spell.maxLevel ? 'bg-gradient-to-r from-yellow-400 to-yellow-600' : 'bg-gradient-to-r from-blue-400 to-purple-600'"
-          :style="{ width: `${(spell.level / spell.maxLevel) * 100}%` }"></div>
-      </div>
-    </div>
-  </div>
-  <!-- Builder Base Spells (if any exist) -->
-  <div v-if="player?.spells && player?.spells.filter(s => s.village === 'builderBase').length > 0"
-    class="bg-[#0F172A] p-8 rounded-3xl shadow-2xl border-4 border-white/10">
-    <h2
-      class="text-4xl font-black text-center mb-8 text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-300 drop-shadow-lg">
-      🔮 BUILDER BASE SPELLS
-      <span class="text-2xl block mt-2 text-white/80">
-        (باقي {{getRemainingUpgrades(player?.spells.filter(s => s.village === 'builderBase'))}} ترقية)
-      </span>
-    </h2>
-    <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-10 gap-3">
-      <div v-for="spell in player?.spells.filter(s => s.village === 'builderBase')" :key="spell.name"
-        class="group relative bg-gradient-to-br from-gray-900/90 via-gray-800/80 to-black/90 backdrop-blur-md rounded-xl p-2 shadow-lg hover:shadow-xl hover:shadow-cyan-500/50 transition-all duration-300 transform hover:-translate-y-1 hover:scale-105 border border-gray-700 hover:border-cyan-500">
-        <!-- Level Badge -->
-        <div class="absolute top-1 left-1 z-10">
-          <span class="text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow-md"
-            :class="spell.level === spell.maxLevel ? 'bg-gradient-to-r from-yellow-400 to-yellow-600 text-black' : 'bg-black/70'">
-            {{ spell.level }}/{{ spell.maxLevel }}
-          </span>
-        </div>
-        <!-- Spell Image -->
-        <div class="flex justify-center items-center h-14 mb-1">
-          <img :src="getSpellImageUrl(spell.name)" :alt="spell.name"
-            class="w-12 h-12 object-contain transition-transform duration-300 group-hover:scale-125 group-hover:rotate-12 drop-shadow-xl"
-            :class="{ 'opacity-50 grayscale': spell.level === 0 }" />
-        </div>
-        <!-- Spell Name -->
-        <h3
-          class="text-center text-white font-bold text-[10px] mb-1 truncate group-hover:text-cyan-300 transition-colors">
-          {{ spell.name }}
-        </h3>
-        <!-- Progress Bar -->
-        <div class="w-full bg-gray-700 rounded-full h-1 overflow-hidden">
-          <div class="h-full rounded-full transition-all duration-500"
-            :class="spell.level === spell.maxLevel ? 'bg-gradient-to-r from-yellow-400 to-yellow-600' : 'bg-gradient-to-r from-cyan-400 to-teal-600'"
-            :style="{ width: `${(spell.level / spell.maxLevel) * 100}%` }"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <!-- Heroes -->
   <!-- Labels -->
   <div v-if="player?.labels && player?.labels.length > 0"
     class="bg-white p-6 rounded-3xl shadow-md border border-gray-200">
@@ -771,11 +384,14 @@
       </div>
     </div>
   </div>
-  <!-- ---------------------------------- -->
+  </div>
 </template>
 <script setup>
 import { ref, onMounted, computed } from 'vue'
 import { getHeroEquipmentImageUrl } from '../utils/heroEquipmentImages'
+import { getTownhallImage } from '../utils/townhall'
+import { toPng } from 'html-to-image'
+import jsPDF from 'jspdf'
 import { heroEquipmentByHero } from '../utils/heroEquipmentByHero'
 import { heroesData } from '../utils/heroesData'
 import { getTroopImageUrl } from "../utils/troopsImage";
@@ -794,6 +410,155 @@ const tag = route.params.tag   // 👈 ده اللي جايلك من الـ rout
 const player = ref(null)
 const loading = ref(true)
 const error = ref(false)
+// Header: role label, stats row, copy tag
+const ROLE_LABELS = { leader: 'Leader', coLeader: 'Co-Leader', admin: 'Elder', member: 'Member' }
+const roleLabel = computed(() => ROLE_LABELS[player.value?.role] ?? player.value?.role)
+const headerStats = computed(() => [
+  { label: 'Trophies', value: player.value?.trophies ?? 0 },
+  { label: 'Best Trophies', value: player.value?.bestTrophies ?? 0 },
+  { label: 'War Stars', value: player.value?.warStars ?? 0 },
+  { label: 'Attack Wins', value: player.value?.attackWins ?? 0 },
+  { label: 'Donations', value: player.value?.donations ?? 0 },
+  { label: 'Received', value: player.value?.donationsReceived ?? 0 },
+])
+// ---- Troops / spells / pets sections ----
+// Super troops have no own upgrades: the API reports level 1, the real strength follows the base troop
+const SUPER_BASE = {
+  'Super Barbarian': 'Barbarian', 'Super Archer': 'Archer', 'Super Giant': 'Giant', 'Sneaky Goblin': 'Goblin',
+  'Super Wall Breaker': 'Wall Breaker', 'Rocket Balloon': 'Balloon', 'Super Wizard': 'Wizard',
+  'Super Dragon': 'Dragon', 'Inferno Dragon': 'Baby Dragon', 'Super Minion': 'Minion',
+  'Super Valkyrie': 'Valkyrie', 'Super Witch': 'Witch', 'Ice Hound': 'Lava Hound', 'Super Bowler': 'Bowler',
+  'Super Miner': 'Miner', 'Super Hog Rider': 'Hog Rider', 'Super Yeti': 'Yeti',
+}
+// Shown when a unit has no image in the project yet
+const UNIT_PLACEHOLDER = '/unit-placeholder.svg'
+const troopImage = (name) => getTroopImageUrl(name) || UNIT_PLACEHOLDER
+const spellImage = (name) => getSpellImageUrl(name) || UNIT_PLACEHOLDER
+const toUnit = (item, image) => ({
+  name: item.name,
+  level: item.level,
+  maxLevel: item.maxLevel,
+  levelText: `${item.level}/${item.maxLevel}`,
+  isMax: item.level === item.maxLevel,
+  image,
+})
+const unitSections = computed(() => {
+  const troops = player.value?.troops ?? []
+  const spells = player.value?.spells ?? []
+  const byName = Object.fromEntries(troops.map((t) => [t.name, t]))
+  const homeTroops = troops.filter((t) => t.village === 'home' && !isSuperTroop(t.name) && !isSiegeMachine(t.name) && !isHeroPet(t.name))
+
+  const sections = [
+    { key: 'home', icon: '⚔️', title: 'Home Village Troops', items: homeTroops.map((t) => toUnit(t, troopImage(t.name))) },
+    { key: 'spells', icon: '🔮', title: 'Spells', items: spells.filter((s) => s.village === 'home').map((s) => toUnit(s, spellImage(s.name))) },
+    {
+      key: 'super', icon: '⭐', title: 'Super Troops',
+      items: troops.filter((t) => isSuperTroop(t.name)).map((t) => {
+        const base = byName[SUPER_BASE[t.name]]
+        return {
+          name: t.name,
+          level: base?.level ?? 1,
+          maxLevel: base?.maxLevel ?? 0,
+          levelText: base ? `${base.level}/${base.maxLevel}` : '—',
+          isMax: !!base && base.level === base.maxLevel,
+          active: !!t.superTroopIsActive,
+          image: troopImage(t.name),
+        }
+      }),
+    },
+    { key: 'siege', icon: '🏗️', title: 'Siege Machines', items: troops.filter((t) => isSiegeMachine(t.name)).map((t) => toUnit(t, troopImage(t.name))) },
+    { key: 'pets', icon: '🐾', title: 'Hero Pets', items: troops.filter((t) => isHeroPet(t.name)).map((t) => toUnit(t, troopImage(t.name))) },
+    { key: 'builder', icon: '🛠️', title: 'Builder Base Troops', items: troops.filter((t) => t.village === 'builderBase').map((t) => toUnit(t, troopImage(t.name))) },
+    { key: 'builderSpells', icon: '🔮', title: 'Builder Base Spells', items: spells.filter((s) => s.village === 'builderBase').map((s) => toUnit(s, spellImage(s.name))) },
+  ]
+  return sections
+    .filter((s) => s.items.length)
+    .map((s) => ({
+      ...s,
+      remaining: s.key === 'super' ? 0 : s.items.reduce((sum, u) => sum + (u.maxLevel - u.level), 0),
+    }))
+})
+
+// ---- Screenshots & PDF ----
+const sectionRefs = {}
+const exporting = ref(null)
+const captureNode = (node) =>
+  toPng(node, {
+    pixelRatio: 2,
+    backgroundColor: '#ffffff',
+    // Transparent pixel for any image that fails to load, instead of aborting the capture
+    imagePlaceholder: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+    filter: (el) => !el.dataset?.hasOwnProperty('noCapture'),
+  })
+const downloadDataUrl = (dataUrl, fileName) => {
+  const link = document.createElement('a')
+  link.download = fileName
+  link.href = dataUrl
+  link.click()
+}
+const downloadSectionPng = async (section) => {
+  exporting.value = section.key
+  try {
+    downloadDataUrl(await captureNode(sectionRefs[section.key]), `${player.value.name}-${section.key}.png`)
+  } catch (err) {
+    console.error('Screenshot failed:', err)
+  } finally {
+    exporting.value = null
+  }
+}
+const imageSize = (dataUrl) =>
+  new Promise((resolve) => {
+    const img = new Image()
+    img.onload = () => resolve({ width: img.width, height: img.height })
+    img.src = dataUrl
+  })
+// One section per page, scaled to fit an A4 landscape page
+const downloadUnitsPdf = async (keys) => {
+  exporting.value = keys.length > 1 ? 'all' : keys[0]
+  try {
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' })
+    const pageW = doc.internal.pageSize.getWidth()
+    const pageH = doc.internal.pageSize.getHeight()
+    const margin = 8
+    for (const [i, key] of keys.entries()) {
+      const node = sectionRefs[key]
+      if (!node) continue
+      const dataUrl = await captureNode(node)
+      const { width, height } = await imageSize(dataUrl)
+      const scale = Math.min((pageW - margin * 2) / width, (pageH - margin * 2) / height)
+      const w = width * scale
+      const h = height * scale
+      if (i > 0) doc.addPage()
+      doc.addImage(dataUrl, 'PNG', (pageW - w) / 2, margin, w, h)
+    }
+    const suffix = keys.length > 1 ? 'army' : keys[0]
+    doc.save(`${player.value.name}-${suffix}.pdf`)
+  } catch (err) {
+    console.error('PDF export failed:', err)
+  } finally {
+    exporting.value = null
+  }
+}
+// Screenshot of the equipment section as a PNG download
+const equipmentSection = ref(null)
+const capturing = ref(false)
+const downloadEquipmentScreenshot = async () => {
+  if (!equipmentSection.value || capturing.value) return
+  capturing.value = true
+  try {
+    downloadDataUrl(await captureNode(equipmentSection.value), `${player.value.name}-equipment.png`)
+  } catch (err) {
+    console.error('Screenshot failed:', err)
+  } finally {
+    capturing.value = false
+  }
+}
+const tagCopied = ref(false)
+const copyTag = async () => {
+  await navigator.clipboard.writeText(player.value.tag)
+  tagCopied.value = true
+  setTimeout(() => (tagCopied.value = false), 1500)
+}
 onMounted(async () => {
   try {
     const res = await getPlayer(tag)   // 👈 بدل axios المباشر
@@ -927,5 +692,22 @@ const equipmentGroupedByHero = computed(() => {
 .animate-gradient-x {
   background-size: 200% 200%;
   animation: gradient-x 8s ease infinite;
+}
+.unit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 0.6rem;
+  border: 1px solid #f1f1f4;
+  background: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #1b1c31;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.unit-btn:hover {
+  border-color: #e1e3ea;
+  background: #f9f9f9;
 }
 </style>

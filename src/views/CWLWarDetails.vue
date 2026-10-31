@@ -583,6 +583,7 @@
 </template>
 
 <script setup>
+import { getTownhallImage } from '../utils/townhall';
 import { ref, onMounted, computed, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import axios from 'axios'
@@ -683,13 +684,6 @@ const getBaseImage = (member, side) => {
   return getTownhallImage(member.townhallLevel)
 }
 
-const getTownhallImage = (level) => {
-  try {
-    return new URL(`../assets/townhalls/townhall${level}.png`, import.meta.url).href
-  } catch {
-    return new URL(`../assets/townhalls/townhall_default.png`, import.meta.url).href
-  }
-}
 const getMemberAt = (members, position) => {
   return members?.find(m => m.mapPosition == position)
 }

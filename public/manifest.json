@@ -1,21 +1,13 @@
 {
   "name": "Clash System",
-  "short_name": "ClashSys",
-  "description": "A comprehensive system for managing Clash of Clans data and strategies.",
+  "short_name": "Clash System",
+  "description": "تابع كلانات Clash of Clans واللاعبين ودوري حروب الكلانات (CWL).",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#42b983",
+  "theme_color": "#ffffff",
   "icons": [
-    {
-      "src": "/master.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "/master.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }

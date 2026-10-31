@@ -1,75 +1,69 @@
 <template>
-    <div class="war-log-container bg-[#0A0918] text-white p-4 rounded-xl">
-        <h2
-            class="text-3xl font-bold mb-6 text-center text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-yellow-400">
-            سجل الحروب
-        </h2>
+    <div dir="rtl" class="war-log rounded-2xl p-4 md:p-6">
+        <h2 class="game-title mb-6 text-center text-3xl font-black">⚔️ سجل الحروب</h2>
 
         <div v-if="loading" class="flex justify-center p-8">
-            <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-pink-500"></div>
+            <div class="h-12 w-12 animate-spin rounded-full border-4 border-[#e2cfa8] border-t-[#c9822b]"></div>
         </div>
 
-        <div v-else-if="error === 'private'"
-            class="flex flex-col items-center justify-center p-8 bg-white/5 rounded-lg border border-white/10">
-            <div class="text-5xl mb-4">🔒</div>
-            <h3 class="text-xl font-bold text-red-500 mb-2">سجل الحروب خاص</h3>
-            <p class="text-gray-400 text-center">
-                قام هذا الكلان بإخفاء سجل حروبه ولا يمكن عرضه للعامة.
-            </p>
+        <div v-else-if="error === 'private'" class="game-panel flex flex-col items-center justify-center p-8 text-center">
+            <div class="mb-3 text-5xl">🔒</div>
+            <h3 class="mb-2 text-xl font-black text-[#b4321f]">سجل الحروب خاص</h3>
+            <p class="text-[#7a5b3a]">قام هذا الكلان بإخفاء سجل حروبه ولا يمكن عرضه للعامة.</p>
         </div>
 
-        <div v-else-if="error" class="text-center text-red-500 p-4">
+        <div v-else-if="error" class="game-panel p-4 text-center font-bold text-[#b4321f]">
             {{ error }}
         </div>
 
         <div v-else class="space-y-4">
-            <div v-for="(war, index) in warLog" :key="index"
-                class="war-card relative bg-gradient-to-br from-gray-900 to-gray-800 rounded-lg p-4 shadow-lg border-l-4 overflow-hidden hover:scale-[1.02] transition-transform duration-300"
-                :class="getResultClass(war.result)">
-
-                <!-- Result Badge -->
-                <div class="absolute top-0 right-0 px-3 py-1 rounded-bl-lg font-bold text-sm uppercase"
-                    :class="getResultBadgeClass(war.result)">
-                    {{ war.result === 'win' ? 'انتصار' : war.result === 'lose' ? 'خسارة' : 'تعادل' }}
+            <div v-for="(war, index) in warLog" :key="index" class="war-card" :class="resultStyle(war.result).card">
+                <!-- Top bar: result + date + size -->
+                <div class="mb-3 flex items-center justify-between gap-2">
+                    <span class="result-badge" :class="resultStyle(war.result).badge">
+                        {{ resultStyle(war.result).label }}
+                    </span>
+                    <span class="text-xs font-bold text-[#7a5b3a]">
+                        {{ formatDate(war.endTime) }} · {{ war.teamSize }} ضد {{ war.teamSize }}
+                    </span>
                 </div>
 
-                <div class="flex flex-col md:flex-row items-center justify-between gap-4 mt-2">
-                    <!-- My Clan (Left or Right depending on RTL, assuming RTL layout based on previous file) -->
-                    <div class="flex items-center gap-3 flex-1 justify-end">
-                        <div class="text-right">
-                            <div class="font-bold text-lg md:text-xl">{{ war.clan.name }}</div>
-                            <div class="text-xs text-gray-400 italic">{{ war.clan.tag }}</div>
-                            <div class="text-yellow-400 text-sm mt-1">
-                                ⭐ {{ war.clan.stars }} | 💥 {{ war.clan.destructionPercentage.toFixed(1) }}%
-                            </div>
+                <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 md:gap-6">
+                    <!-- Our clan -->
+                    <div class="flex min-w-0 items-center gap-3">
+                        <img :src="war.clan.badgeUrls?.small" alt="" class="h-12 w-12 shrink-0 object-contain drop-shadow md:h-16 md:w-16" />
+                        <div class="min-w-0 flex-1">
+                            <div class="truncate text-base font-black text-[#3f2b1d] md:text-lg">{{ war.clan.name }}</div>
+                            <div dir="ltr" class="text-end font-mono text-[11px] text-[#9c7b56]">{{ war.clan.tag }}</div>
+                            <div class="destruction mt-1.5"><span :style="{ width: `${war.clan.destructionPercentage ?? 0}%` }"></span></div>
+                            <div class="mt-0.5 text-[11px] font-bold text-[#7a5b3a]">💥 {{ formatPct(war.clan.destructionPercentage) }}</div>
                         </div>
-                        <img :src="war.clan.badgeUrls.small" alt="Badge"
-                            class="w-12 h-12 md:w-16 md:h-16 object-contain drop-shadow-md">
                     </div>
 
-                    <!-- VS / General Info -->
-                    <div class="flex flex-col items-center justify-center px-4 min-w-[120px]">
-                        <div class="text-sm text-gray-400 mb-1">{{ formatDate(war.endTime) }}</div>
-                        <div class="font-bold text-2xl text-white">VS</div>
-                        <div class="text-xs text-gray-500 mt-1">{{ war.teamSize }} vs {{ war.teamSize }}</div>
+                    <!-- Stars -->
+                    <div class="flex flex-col items-center">
+                        <div class="flex items-center gap-2 md:gap-3">
+                            <span class="stars">⭐ {{ war.clan.stars ?? 0 }}</span>
+                            <span class="text-sm font-black text-[#b79b74]">-</span>
+                            <span class="stars">{{ war.opponent?.stars ?? 0 }} ⭐</span>
+                        </div>
+                        <span class="mt-1 text-xs font-black text-[#b79b74]">VS</span>
                     </div>
 
-                    <!-- Opponent Clan -->
-                    <div class="flex items-center gap-3 flex-1 justify-start">
-                        <img :src="war.opponent.badgeUrls.small" alt="Badge"
-                            class="w-12 h-12 md:w-16 md:h-16 object-contain drop-shadow-md">
-                        <div class="text-left">
-                            <div class="font-bold text-lg md:text-xl">{{ war.opponent.name }}</div>
-                            <div class="text-xs text-gray-400 italic">{{ war.opponent.tag }}</div>
-                            <div class="text-yellow-400 text-sm mt-1">
-                                ⭐ {{ war.opponent.stars }} | 💥 {{ war.opponent.destructionPercentage.toFixed(1) }}%
-                            </div>
+                    <!-- Opponent -->
+                    <div class="flex min-w-0 items-center gap-3">
+                        <div class="min-w-0 flex-1 text-end">
+                            <div class="truncate text-base font-black text-[#3f2b1d] md:text-lg">{{ war.opponent?.name || 'دوري حروب الكلانات' }}</div>
+                            <div dir="ltr" class="text-start font-mono text-[11px] text-[#9c7b56]">{{ war.opponent?.tag }}</div>
+                            <div class="destruction enemy mt-1.5"><span :style="{ width: `${war.opponent?.destructionPercentage ?? 0}%` }"></span></div>
+                            <div class="mt-0.5 text-[11px] font-bold text-[#7a5b3a]">💥 {{ formatPct(war.opponent?.destructionPercentage) }}</div>
                         </div>
+                        <img v-if="war.opponent?.badgeUrls" :src="war.opponent.badgeUrls.small" alt="" class="h-12 w-12 shrink-0 object-contain drop-shadow md:h-16 md:w-16" />
                     </div>
                 </div>
             </div>
 
-            <div v-if="warLog.length === 0" class="text-center text-gray-500 py-8">
+            <div v-if="warLog.length === 0" class="game-panel py-8 text-center font-bold text-[#7a5b3a]">
                 لا يوجد سجلات متاحة حاليا
             </div>
         </div>
@@ -133,25 +127,108 @@ const formatDate = (dateString) => {
     return `${year}/${month}/${day}`;
 };
 
-const getResultClass = (result) => {
-    switch (result) {
-        case 'win': return 'border-green-500/50 shadow-green-900/20';
-        case 'lose': return 'border-red-500/50 shadow-red-900/20';
-        case 'tie': return 'border-gray-500/50 shadow-gray-900/20';
-        default: return 'border-gray-500/50';
-    }
-};
+const formatPct = (value) => `${(value ?? 0).toFixed(1)}%`;
 
-const getResultBadgeClass = (result) => {
-    switch (result) {
-        case 'win': return 'bg-green-600 text-white';
-        case 'lose': return 'bg-red-600 text-white';
-        case 'tie': return 'bg-gray-600 text-white';
-        default: return 'bg-gray-600';
-    }
+// Card + badge colors per war result (CWL entries come with result = null)
+const RESULT_STYLES = {
+    win: { card: 'is-win', badge: 'badge-win', label: 'انتصار' },
+    lose: { card: 'is-lose', badge: 'badge-lose', label: 'خسارة' },
+    tie: { card: 'is-tie', badge: 'badge-tie', label: 'تعادل' },
 };
+const resultStyle = (result) => RESULT_STYLES[result] || { card: 'is-tie', badge: 'badge-tie', label: 'CWL' };
 </script>
 
 <style scoped>
-/* Add any specific styles if needed */
+/* Parchment panel, like the in-game war log */
+.war-log {
+    background: #f7ecd6;
+    border: 3px solid #e2cfa8;
+    box-shadow: inset 0 2px 0 #fff8ea, 0 4px 0 #d6bd8f;
+}
+.game-title {
+    color: #fff;
+    -webkit-text-stroke: 1.5px #3f2b1d;
+    paint-order: stroke fill;
+    text-shadow: 0 3px 0 #3f2b1d;
+    letter-spacing: 0.5px;
+}
+.game-panel {
+    background: #fffaf0;
+    border: 2px solid #e8d7b4;
+    border-radius: 1rem;
+}
+
+/* War cards: light tint per result + chunky 3D bottom edge */
+.war-card {
+    border-radius: 1rem;
+    border: 2px solid;
+    padding: 0.85rem 1rem;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+.war-card:hover {
+    transform: translateY(-2px);
+}
+.is-win {
+    background: #eaf7dc;
+    border-color: #a6d67f;
+    box-shadow: 0 4px 0 #8cc265;
+}
+.is-lose {
+    background: #fde7e1;
+    border-color: #f0a898;
+    box-shadow: 0 4px 0 #e0816d;
+}
+.is-tie {
+    background: #f1f2f5;
+    border-color: #c9ced8;
+    box-shadow: 0 4px 0 #aab2c0;
+}
+
+/* Result badge, game-button style */
+.result-badge {
+    display: inline-block;
+    padding: 0.2rem 0.9rem;
+    border-radius: 0.6rem;
+    font-size: 0.8rem;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+.badge-win {
+    background: #5fb53a;
+    box-shadow: 0 3px 0 #3d8a22;
+}
+.badge-lose {
+    background: #e2533c;
+    box-shadow: 0 3px 0 #a93522;
+}
+.badge-tie {
+    background: #8a94a6;
+    box-shadow: 0 3px 0 #626b7c;
+}
+
+.stars {
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: #3f2b1d;
+    white-space: nowrap;
+}
+
+/* Destruction bar */
+.destruction {
+    height: 0.45rem;
+    border-radius: 999px;
+    background: rgba(63, 43, 29, 0.12);
+    overflow: hidden;
+}
+.destruction span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: #f5b82e;
+}
+.destruction.enemy span {
+    margin-inline-start: auto;
+    background: #e2533c;
+}
 </style>

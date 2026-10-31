@@ -17,6 +17,7 @@ export const heroEquipmentByHero = {
     "Action Figure",
     "Magic Mirror",
     "Frozen Arrow",
+    "Monolith Arrow",
   ],
   "Royal Champion": [
     "Hog Rider Puppet",
@@ -43,6 +44,7 @@ export const heroEquipmentByHero = {
     "Dark Orb",
     "Henchmen Puppet",
     "Meteor Staff",
+    "Portal Pendant",
   ],
   "Dragon Duke": [
     "Fire Heart",

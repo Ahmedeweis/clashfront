@@ -1,20 +1,5 @@
 <template>
-
   <div class="min-h-screen bg-gray-50">
-    <!-- Search Section -->
-    <div
-      class="pt-6 pb-2 flex justify-center sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-sm border-b border-gray-200">
-      <div class="relative w-full max-w-xl px-4">
-        <input v-model="searchQuery" @keyup.enter="handleSearch" type="text"
-          placeholder="ابحث عن كلان (مثال: #2PYCUY8RG)"
-          class="w-full pl-5 pr-28 py-3 rounded-2xl bg-gray-100 border border-gray-300 text-[#0F172A] placeholder-gray-400 focus:outline-none focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626] transition-all shadow-sm" />
-        <button @click="handleSearch"
-          class="absolute right-5 top-1.5 bottom-1.5 px-6 rounded-xl bg-[#DC2626] text-white font-bold hover:bg-[#b91c1c] hover:shadow-lg transition-all duration-300 transform active:scale-95">
-          بحث
-        </button>
-      </div>
-    </div>
-
     <!-- Loading State -->
     <div v-if="loading" class="flex flex-col justify-center items-center min-h-[50vh]">
       <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-[#DC2626] mb-4"></div>
@@ -23,87 +8,82 @@
     <div v-else-if="error" class="text-center text-[#DC2626] font-bold my-10">
       حدث خطأ في تحميل بيانات الكلان. حاول مرة أخرى لاحقاً.
     </div>
-
     <section v-if="clan" class="p-8 space-y-10 bg-gray-50">
       <!-- ✅ شريط الكلانات فوق -->
-      <div class="flex flex-wrap justify-center gap-6 mb-10">
-        <div v-for="c in topClans" :key="c.tag"
-          class="cursor-pointer bg-[#0F172A] hover:bg-[#1e293b] rounded-2xl shadow-lg p-4 flex flex-col items-center w-40 hover:scale-105 transition-all duration-300 border border-[#DC2626]/30 hover:border-[#DC2626]"
-          @click="loadClan(c.tag)">
-          <img src="/master.png" alt="Clan Badge" class="w-16 h-16 mb-3 drop-shadow-lg" />
-          <h3 class="text-white font-bold text-center truncate text-sm">{{ c.name }}</h3>
-        </div>
+      <div class="mx-auto mb-10 grid max-w-6xl grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <button v-for="c in topClans" :key="c.tag" type="button"
+          class="cursor-pointer flex flex-col items-center rounded-2xl border bg-white p-4 text-center shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+          :class="clan.tag === c.tag ? 'border-[#DC2626] ring-2 ring-[#DC2626]/20' : 'border-gray-200 hover:border-[#DC2626]/40'"
+          @click="selectClan(c.tag)">
+          <img :src="clanSummaries[c.tag]?.badgeUrls?.medium || '/master.png'" alt="شعار الكلان"
+            class="mb-3 h-16 w-16 object-contain" loading="lazy" />
+          <h3 class="w-full truncate text-sm font-bold text-[#0F172A]" :title="clanSummaries[c.tag]?.name || c.name">
+            {{ clanSummaries[c.tag]?.name || c.name }}
+          </h3>
+          <!-- الدوري -->
+          <div class="mt-3 flex w-full items-center justify-center gap-1.5 border-t border-gray-100 pt-3">
+            <template v-if="clanSummaries[c.tag]?.warLeague">
+              <img :src="leagueIconUrl(clanSummaries[c.tag].warLeague)" alt="" class="h-7 w-7 object-contain"
+                @error="(e) => (e.target.style.display = 'none')" />
+              <span class="truncate text-xs font-semibold text-slate-500">{{ clanSummaries[c.tag].warLeague.name }}</span>
+            </template>
+            <span v-else class="h-4 w-24 animate-pulse rounded bg-gray-100"></span>
+          </div>
+        </button>
       </div>
-
       <!-- القسم الرئيسي: شعار واسم الكلان -->
-      <div class="bg-white rounded-3xl shadow-xl border border-gray-200 text-[#0F172A] p-4">
-        <div
-          class="flex flex-col md:flex-row items-start gap-12 p-8 bg-gradient-to-br from-gray-50 via-white to-red-50 rounded-xl border border-gray-100">
-          <!-- العمود الأيسر: البادج + الوسوم -->
-          <div class="flex flex-col items-start gap-6 md:w-1/3">
-            <!-- صورة البادج -->
-            <div
-              class="relative w-44 h-44 flex-shrink-0 rounded-full overflow-hidden border-4 border-[#DC2626] shadow-xl hover:shadow-red-300 transition-shadow duration-500"
-              aria-label="Clan Badge">
-              <img :src="clan.badgeUrls.large" alt="Clan Badge"
-                class="w-full h-full object-contain bg-gradient-to-tr from-red-50 via-white to-gray-100 p-4"
-                loading="lazy" />
-              <div
-                class="absolute inset-0 rounded-full pointer-events-none animate-pulse border-2 border-[#DC2626] opacity-30">
-              </div>
-            </div>
-            <!-- وسم الكلان -->
-            <p class="text-lg font-semibold text-[#0F172A] flex items-center gap-2">
-              <span class="opacity-60 text-sm">Tag:</span>
-              <span
-                class="inline-block px-4 py-1 rounded-full bg-[#DC2626]/10 border border-[#DC2626]/40 font-mono tracking-wider select-text text-[#DC2626] font-bold"
-                title="وسم الكلان">
-                {{ clan.tag }}
-              </span>
-            </p>
-            <!-- الوسوم -->
-            <section v-if="clan.labels?.length" class="w-full">
-              <div class="flex flex-wrap justify-start gap-3">
-                <span v-for="label in clan.labels" :key="label.id"
-                  class="flex items-center gap-2 bg-gray-100 border border-gray-200 px-2 py-1 rounded-lg shadow hover:scale-105 transition-transform">
-                  <img :src="label.iconUrls.small" alt="Label icon" class="w-6 h-6" />
-                </span>
-              </div>
-            </section>
+      <div dir="rtl" class="mx-auto max-w-6xl rounded-2xl border border-[#f1f1f4] bg-white text-[#1b1c31] shadow-sm">
+        <div class="flex flex-col gap-6 p-6 md:flex-row md:items-center md:p-8">
+          <!-- شعار الكلان -->
+          <div class="flex h-28 w-28 shrink-0 items-center justify-center self-center rounded-2xl bg-[#f9f9f9] md:self-auto">
+            <img :src="clan.badgeUrls.large" alt="شعار الكلان" class="h-24 w-24 object-contain" />
           </div>
 
-          <!-- العمود الأيمن: معلومات الكلان -->
-          <div class="flex-1 space-y-8 text-end md:w-2/3">
-            <!-- اسم الكلان -->
-            <h1 class="text-6xl h-[75px] font-extrabold tracking-wide
-              bg-gradient-to-r from-[#DC2626] via-[#b91c1c] to-[#0F172A]
-              bg-clip-text text-transparent drop-shadow-sm
-              hover:scale-105 transition-transform duration-500
-              cursor-default select-none" title="اسم الكلان">
-              {{ clan.name }}
-            </h1>
-            <!-- الدوري -->
-            <section v-if="clan.capitalLeague"
-              class="bg-[#0F172A] rounded-xl shadow-lg px-6 py-4 text-white text-center w-fit ml-auto border-l-4 border-[#DC2626]">
-              <h2 class="text-xl font-semibold flex items-center justify-center gap-3">
-                <img src="/master.png" alt="Capital League" class="w-10" />
-                {{ clan.warLeague.name }}
-              </h2>
-            </section>
-            <!-- الوصف -->
-            <div class="max-w-2xl ml-auto">
-              <p v-if="clan.description"
-                class="text-lg leading-relaxed text-[#0F172A]/70 whitespace-pre-wrap font-light">
-                {{ clan.description }}
-              </p>
-              <p v-else class="text-lg leading-relaxed italic text-gray-400 opacity-75">
-                لا يوجد وصف متوفر لهذا الكلان حاليًا.
-              </p>
+          <!-- الاسم والتاج والوسوم -->
+          <div class="min-w-0 flex-1 space-y-3 text-center md:text-start">
+            <h1 class="break-words text-2xl font-extrabold md:text-3xl">{{ clan.name }}</h1>
+            <div class="flex flex-wrap items-center justify-center gap-2 md:justify-start">
+              <button type="button" dir="ltr" title="نسخ التاج" @click="copyTag"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-[#f1f1f4] bg-[#f9f9f9] px-2.5 py-1 font-mono text-sm font-semibold text-[#DC2626] transition-colors hover:border-[#DC2626]/30">
+                {{ clan.tag }}
+                <svg v-if="!tagCopied" class="h-3.5 w-3.5 text-[#99a1b7]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" />
+                </svg>
+                <svg v-else class="h-3.5 w-3.5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </button>
+              <span class="rounded-lg bg-[#f9f9f9] px-2.5 py-1 text-sm font-medium text-[#78829d]">
+                مستوى {{ clan.clanLevel }}
+              </span>
+              <span v-if="clan.location" class="rounded-lg bg-[#f9f9f9] px-2.5 py-1 text-sm font-medium text-[#78829d]">
+                {{ clan.location.name }}
+              </span>
+              <img v-for="label in clan.labels" :key="label.id" :src="label.iconUrls.small" :alt="label.name"
+                :title="label.name" class="h-7 w-7" />
+            </div>
+          </div>
+
+          <!-- الدوري -->
+          <div v-if="clan.warLeague"
+            class="flex shrink-0 items-center gap-3 self-center rounded-xl border border-[#f1f1f4] bg-[#f9f9f9] px-4 py-3 md:self-auto">
+            <img :src="leagueIconUrl(clan.warLeague)" alt="" class="h-12 w-12 object-contain"
+              @error="(e) => (e.target.style.display = 'none')" />
+            <div>
+              <p class="text-xs font-medium text-[#99a1b7]">دوري الحروب</p>
+              <p class="text-sm font-bold">{{ clan.warLeague.name }}</p>
             </div>
           </div>
         </div>
-      </div>
 
+        <!-- الوصف -->
+        <div class="border-t border-[#f1f1f4] px-6 py-4 md:px-8">
+          <p v-if="clan.description" class="whitespace-pre-wrap text-sm leading-relaxed text-[#4b5675]">
+            {{ clan.description }}
+          </p>
+          <p v-else class="text-sm italic text-[#99a1b7]">لا يوجد وصف متوفر لهذا الكلان حاليًا.</p>
+        </div>
+      </div>
       <!-- معلومات الحروب -->
       <section v-if="clan">
         <div class="flex justify-between items-center flex-wrap gap-6">
@@ -137,7 +117,6 @@
           </div>
         </div>
       </section>
-
       <!-- Tabs Navigation -->
       <div class="flex justify-center gap-4 mb-4">
         <button @click="activeTab = 'members'" class="px-6 py-2 rounded-full font-bold transition-all duration-300"
@@ -153,12 +132,10 @@
           ⚔️ سجل الحروب
         </button>
       </div>
-
       <!-- War Log Section -->
       <section v-if="activeTab === 'warlog'" class="animate-fade-in">
         <ClanWarLog :clanTag="clan.tag" />
       </section>
-
       <!-- أعضاء الكلان -->
       <section v-show="activeTab === 'members'" class="animate-fade-in">
         <!-- شريط التاونات -->
@@ -172,7 +149,6 @@
             </span>
           </div>
         </div>
-
         <!-- قائمة الأعضاء -->
         <section v-if="groupedMembers" class="mb-8 px-4 space-y-10"
           style="display: flex; flex-direction: column-reverse;">
@@ -214,7 +190,6 @@
           </div>
         </section>
       </section>
-
       <!-- معلومات عامة (كروت) -->
       <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6" v-if="clan">
         <InfoCard title="المستوى" :value="clan.clanLevel" />
@@ -224,7 +199,6 @@
         <InfoCard title="دوري الحروب" :value="clan.warLeague?.name || 'غير متوفر'" />
         <InfoCard title="الموقع" :value="clan.location?.name || 'غير محدد'" />
       </section>
-
       <!-- قلعة الكلان -->
       <section v-if="clan.clanCapital" class="max-w-5xl mx-auto">
         <h2 class="text-2xl font-bold mb-6 flex items-center gap-3 text-[#0F172A]">🏰 قلعة الكلان</h2>
@@ -240,46 +214,45 @@
           </div>
         </div>
       </section>
-
     </section>
   </div>
-
 </template>
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { getTownhallImage } from '../utils/townhall';
+import { ref, onMounted, computed, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router';
 import api from '../utils/axios';
 import InfoCard from '../components/InfoCard.vue';
 import ClanWarLog from '../components/ClanWarLog.vue';
-
+import { leagueIconUrl } from '../utils/leagues';
+import { useClanSummaries } from '../composables/useClanSummaries';
 const activeTab = ref('members');
 const clan = ref(null);
 const loading = ref(true);
 const error = ref(false);
-const searchQuery = ref('');
-
-const handleSearch = () => {
-  if (searchQuery.value) {
-    let tag = searchQuery.value.trim().toUpperCase();
-    if (!tag.startsWith('#')) {
-      tag = '#' + tag;
-    }
-    loadClan(tag);
-    activeTab.value = 'members';
-  }
+// The selected clan comes from the URL (/clan?tag=2PYCUY8RG); the header search sets it
+const route = useRoute();
+const router = useRouter();
+const DEFAULT_TAG = '2PYCUY8RG';
+const currentTag = () => `#${String(route.query.tag || DEFAULT_TAG).replace(/^#/, '').toUpperCase()}`;
+const selectClan = (tag) => router.push({ name: 'Clan', query: { tag: tag.replace(/^#/, '') } });
+watch(() => route.query.tag, () => {
+  if (route.name !== 'Clan') return;
+  activeTab.value = 'members';
+  loadClan(currentTag());
+});
+const tagCopied = ref(false);
+const copyTag = async () => {
+  await navigator.clipboard.writeText(clan.value.tag);
+  tagCopied.value = true;
+  setTimeout(() => (tagCopied.value = false), 1500);
 };
 
+// Badge, name and war league for the clan cards at the top
+const clanSummaries = useClanSummaries();
 onMounted(() => {
-  loadClan("#2PYCUY8RG");
+  loadClan(currentTag());
 });
-
-// دالة تعطي مسار صورة التاون حسب المستوى
-const getTownhallImage = (level) => {
-  try {
-    return new URL(`../assets/townhalls/townhall${level}.png`, import.meta.url).href
-  } catch {
-    return new URL(`../assets/townhalls/townhall_default.png`, import.meta.url).href
-  }
-}
 const groupedMembers = computed(() => {
   if (!clan.value?.memberList) return {}
   // ترتيب تنازلي للتاون
