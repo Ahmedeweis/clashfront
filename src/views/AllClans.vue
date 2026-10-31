@@ -492,7 +492,7 @@ const loadAllClans = async () => {
     let all = []
     for (const c of topClans.value) {
       const res = await axios.get(
-        `http://localhost:5000/api/clan/${encodeURIComponent(c.tag)}`
+        `/api/clan/${encodeURIComponent(c.tag)}`
       )
       const membersWithClan = res.data.memberList.map((m) => ({
         ...m,

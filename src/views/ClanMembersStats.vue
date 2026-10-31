@@ -1043,7 +1043,7 @@ const selectPrimaryClan = async (tag) => {
   cwlGroupClans.value = [];
   cwlGroupLoading.value = true;
   try {
-    const res = await axios.get(`http://localhost:5000/api/clan/${encodeURIComponent(tag)}/cwl`);
+    const res = await axios.get(`/api/clan/${encodeURIComponent(tag)}/cwl`);
     // All clans except the selected primary
     cwlGroupClans.value = (res.data.clans || []).filter(
       c => c.tag.replace('#', '').toLowerCase() !== tag.replace('#', '').toLowerCase()
@@ -1842,7 +1842,7 @@ const fetchClanData = async (append = false) => {
       stats.value = [];
       clanName.value = '';
     }
-    const res = await axios.get(`http://localhost:5000/api/clan/${encodeURIComponent(clanTag.value)}/cwl`);
+    const res = await axios.get(`/api/clan/${encodeURIComponent(clanTag.value)}/cwl`);
     const cwl = res.data;
     // استخراج جميع warTags غير الصفرية من كل الجولات
     const warTags = cwl.rounds.flatMap(round =>
@@ -1852,7 +1852,7 @@ const fetchClanData = async (append = false) => {
     // جلب بيانات كل حرب بشكل متوازي
     const warDataArray = await Promise.all(
       uniqueWarTags.map(async (warTag) => {
-        const warRes = await axios.get(`http://localhost:5000/api/cwl/war/${encodeURIComponent(warTag)}`)
+        const warRes = await axios.get(`/api/cwl/war/${encodeURIComponent(warTag)}`)
         return { tag: warTag, data: warRes.data }
       })
     )

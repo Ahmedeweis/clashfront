@@ -29,7 +29,7 @@ const error = ref(false);
 const loadWarDetails = async (warTag) => {
   if (warDetails.value[warTag]) return;
   try {
-    const res = await axios.get(`http://localhost:5000/api/cwl/war/${warTag.replace("#", "")}`);
+    const res = await axios.get(`/api/cwl/war/${warTag.replace("#", "")}`);
     warDetails.value[warTag] = res.data;
   } catch (err) {
     console.error(err);
@@ -37,7 +37,7 @@ const loadWarDetails = async (warTag) => {
 };
 onMounted(async () => {
   try {
-    const res = await axios.get("http://localhost:5000/api/clan/cwl");
+    const res = await axios.get("/api/clan/cwl");
     cwl.value = res.data;
   } catch (err) {
     error.value = true;

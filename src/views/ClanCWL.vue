@@ -328,7 +328,7 @@ const fetchCWL = async () => {
   warDetails.value = {};
 
   try {
-    const response = await axios.get(`http://localhost:5000/api/clan/${encodeURIComponent(clanTag.value)}/cwl`);
+    const response = await axios.get(`/api/clan/${encodeURIComponent(clanTag.value)}/cwl`);
     cwlData.value = response.data;
 
     // جلب تفاصيل كل الحروب
@@ -341,7 +341,7 @@ const fetchCWL = async () => {
     // جلب بيانات كل حرب
     const warPromises = uniqueWarTags.map(async (warTag) => {
       try {
-        const warRes = await axios.get(`http://localhost:5000/api/cwl/war/${encodeURIComponent(warTag)}`);
+        const warRes = await axios.get(`/api/cwl/war/${encodeURIComponent(warTag)}`);
         return { tag: warTag, data: warRes.data };
       } catch (err) {
         console.error(`Error fetching war ${warTag}:`, err);

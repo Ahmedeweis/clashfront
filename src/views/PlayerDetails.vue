@@ -869,7 +869,7 @@ const equipmentGroupedByHero = computed(() => {
 })
 // onMounted(async () => {
 //   try {
-//     const res = await axios.get(`http://localhost:5000/api/player/${tag}`)
+//     const res = await axios.get(`/api/player/${tag}`)
 //     player?.value = res.data
 //     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(res.data, null, 2))
 //     const downloadAnchor = document.createElement("a")
@@ -890,7 +890,7 @@ const equipmentGroupedByHero = computed(() => {
 // const heroes = ref([])
 // onMounted(async () => {
 //   try {
-//     const res = await axios.get(`http://localhost:5000/api/player/${tag}`)
+//     const res = await axios.get(`/api/player/${tag}`)
 //     heroes.value = res.data.heroes || []
 //   } catch (err) {
 //     console.error("Error fetching heroes:", err)

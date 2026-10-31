@@ -4,4 +4,10 @@ import tailwindcss from "@tailwindcss/vite";
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [vue(), tailwindcss()],
+  server: {
+    // In dev, forward /api to the local backend (on Vercel, vercel.json does this)
+    proxy: {
+      "/api": "http://localhost:5000",
+    },
+  },
 });

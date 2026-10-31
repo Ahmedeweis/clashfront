@@ -596,7 +596,7 @@ const clanTag = ref('')
 
 onMounted(async () => {
   try {
-    const { data } = await axios.get(`http://localhost:5000/api/cwl/war/${encodeURIComponent(route.params.warTag)}`)
+    const { data } = await axios.get(`/api/cwl/war/${encodeURIComponent(route.params.warTag)}`)
     war.value = data
 
     // ترتيب الأعضاء حسب mapPosition
