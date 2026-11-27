@@ -8,9 +8,17 @@
     <div v-else-if="error" class="text-center text-[#DC2626] font-bold my-10">
       حدث خطأ في تحميل بيانات الكلان. حاول مرة أخرى لاحقاً.
     </div>
-    <section v-if="clan" class="p-8 space-y-10">
+    <!-- One container for the whole page, the same width as the header bar -->
+    <section v-if="clan" class="mx-auto box-content max-w-6xl space-y-10 px-3 py-8 md:px-6">
+      <!-- البحث عن كلان بالتاج -->
+      <form dir="rtl" class="card-game flex flex-col gap-3 p-4 sm:flex-row sm:items-center" @submit.prevent="searchClan">
+        <input v-model="searchQuery" type="search" dir="ltr" placeholder="ابحث عن كلان بالتاج (مثال: #2PYCUY8RG)"
+          aria-label="بحث عن كلان"
+          class="flex-1 rounded-xl border-2 border-sky-line bg-[#f3f9ff] px-4 py-3 font-semibold text-ink placeholder:text-[#8aa3c2] focus:border-royal-500 focus:bg-white focus:outline-none" />
+        <button type="submit" class="btn-gold px-8 py-3">🔍 بحث</button>
+      </form>
       <!-- ✅ شريط الكلانات فوق -->
-      <div class="mx-auto mb-10 grid max-w-6xl grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+      <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         <div v-for="c in topClans" :key="c.tag" role="button" tabindex="0"
           class="cursor-pointer flex flex-col items-center rounded-2xl border bg-white p-4 text-center shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
           :class="clan.tag === c.tag ? 'border-[#DC2626] ring-2 ring-[#DC2626]/20' : 'border-gray-200 hover:border-[#DC2626]/40'"
@@ -67,7 +75,7 @@
         </div>
       </div>
       <!-- القسم الرئيسي: شعار واسم الكلان -->
-      <div dir="rtl" class="mx-auto max-w-6xl rounded-2xl border border-[#f1f1f4] bg-white text-[#1b1c31] shadow-sm">
+      <div dir="rtl" class="rounded-2xl border border-[#f1f1f4] bg-white text-[#1b1c31] shadow-sm">
         <div class="flex flex-col gap-6 p-6 md:flex-row md:items-center md:p-8">
           <!-- شعار الكلان -->
           <div class="flex h-28 w-28 shrink-0 items-center justify-center self-center rounded-2xl bg-[#f9f9f9] md:self-auto">
@@ -185,7 +193,7 @@
           </div>
         </div>
         <!-- قائمة الأعضاء -->
-        <section v-if="groupedMembers" class="mb-8 px-4 space-y-10"
+        <section v-if="groupedMembers" class="mb-8 space-y-10"
           style="display: flex; flex-direction: column-reverse;">
           <div v-for="(members, townLevel) in groupedMembers" :key="townLevel" class="space-y-4">
             <!-- عنوان التاون -->
@@ -235,7 +243,7 @@
         <InfoCard title="الموقع" :value="clan.location?.name || 'غير محدد'" />
       </section>
       <!-- قلعة الكلان -->
-      <section v-if="clan.clanCapital" class="max-w-5xl mx-auto">
+      <section v-if="clan.clanCapital">
         <h2 class="text-2xl font-bold mb-6 flex items-center gap-3 text-[#0F172A]">🏰 قلعة الكلان</h2>
         <p class="mb-6 font-medium text-[#0F172A]/60 text-center">
           مستوى القلعة:
@@ -272,6 +280,14 @@ const router = useRouter();
 const DEFAULT_TAG = '2PYCUY8RG';
 const currentTag = () => `#${String(route.query.tag || DEFAULT_TAG).replace(/^#/, '').toUpperCase()}`;
 const selectClan = (tag) => router.push({ name: 'Clan', query: { tag: tag.replace(/^#/, '') } });
+// Search by tag (moved here from the header): the tag goes in the URL (/clan?tag=...)
+const searchQuery = ref('');
+const searchClan = () => {
+  const tag = searchQuery.value.trim().replace(/^#/, '').toUpperCase();
+  if (!tag) return;
+  router.push({ name: 'Clan', query: { tag } });
+  searchQuery.value = '';
+};
 watch(() => route.query.tag, () => {
   if (route.name !== 'Clan') return;
   activeTab.value = 'members';
