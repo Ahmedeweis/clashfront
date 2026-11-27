@@ -42,9 +42,17 @@
           />
           <span>{{ link.label }}</span>
         </router-link>
+        <a :href="STORE_URL" target="_blank" rel="noopener noreferrer" class="btn-gold ms-2 !px-4 !py-1.5 text-sm">
+          <IconBag class="h-4 w-4" />
+          <span>متجر Supercell</span>
+        </a>
       </nav>
 
-      <!-- Mobile menu button -->
+      <!-- Mobile: store shortcut + menu button -->
+      <a :href="STORE_URL" target="_blank" rel="noopener noreferrer" aria-label="متجر Supercell"
+        class="btn-gold tip ms-auto !p-2 md:hidden" data-tip="متجر Supercell">
+        <IconBag class="h-5 w-5" />
+      </a>
       <button
         type="button"
         class="rounded-lg p-2 text-ink-soft transition-colors hover:bg-[#e3f1ff] hover:text-ink md:hidden"
@@ -93,6 +101,11 @@
           <component :is="link.icon" class="h-5 w-5" :class="isActive(link) ? 'text-gold-ink' : 'text-[#7d97b8]'" />
           <span>{{ link.label }}</span>
         </router-link>
+        <a :href="STORE_URL" target="_blank" rel="noopener noreferrer" class="btn-gold mt-2 w-full !justify-start gap-3 !px-4 !py-3 text-base"
+          @click="menuOpen = false">
+          <IconBag class="h-5 w-5" />
+          <span>متجر Supercell</span>
+        </a>
       </nav>
     </transition>
   </header>
@@ -142,6 +155,13 @@ const IconLayout = icon([
   h('rect', { x: '3', y: '14', width: '7', height: '7', rx: '1' }),
   h('rect', { x: '14', y: '14', width: '7', height: '7', rx: '1' })
 ])
+// Official Supercell Store (Clash of Clans, Arabic), opened in a new tab
+const STORE_URL = 'https://store.supercell.com/ar/clashofclans'
+const IconBag = icon([
+  h('path', { d: 'M6 7h12l1 13H5L6 7z' }),
+  h('path', { d: 'M9 7V5a3 3 0 0 1 6 0v2' })
+])
+
 // `match`: route prefixes that should also highlight the link (detail pages)
 const links = [
   { to: '/clan', label: 'الكلان', icon: IconClan, match: ['/clan', '/player'] },
