@@ -1,6 +1,8 @@
 <template>
+  <!-- One container for the whole page, the same width as the header bar -->
+  <div dir="rtl" class="mx-auto box-content max-w-6xl space-y-8 px-3 py-8 md:px-6">
   <!-- CWL Clan Selector -->
-  <section class="p-4 pb-0 max-w-5xl mx-auto" dir="rtl">
+  <section dir="rtl">
     <!-- Header -->
     <div class="mb-4 text-center">
       <h2
@@ -10,7 +12,7 @@
       <p class="text-ink-soft text-xs">اختر كلانًا أساسيًا لعرض إحصائياته ومجموعته</p>
     </div>
     <!-- 4 Primary Clans -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
       <button v-for="clan in topClans" :key="clan.tag" @click="selectPrimaryClan(clan.tag)"
         class="flex items-center gap-2 p-3 rounded-xl border-2 transition-all transform hover:scale-105 shadow-md"
         :class="activePrimaryTag === clan.tag
@@ -75,13 +77,13 @@
     </template>
   </section>
   <!-- Search Section -->
-  <section class="p-6 max-w-5xl mx-auto mb-8">
+  <section>
     <div
       class="relative overflow-hidden card-game">
       <!-- Decorative background elements -->
       <div class="absolute top-0 right-0 w-64 h-64 bg-royal-400 rounded-full blur-3xl opacity-15"></div>
       <div class="absolute bottom-0 left-0 w-64 h-64 bg-gold-300 rounded-full blur-3xl opacity-25"></div>
-      <div class="relative z-10 p-8">
+      <div class="relative z-10 p-5 md:p-8">
         <!-- Header -->
         <div class="text-center mb-6">
           <h2
@@ -91,7 +93,7 @@
           <p class="text-ink-soft text-sm">ابحث عن إحصائيات أي كلان في الدوري</p>
         </div>
         <!-- Search Input -->
-        <div class="flex gap-3 items-center mb-6" style="direction: rtl;">
+        <div class="flex gap-3 items-center" style="direction: rtl;">
           <div class="flex-1 relative">
             <input v-model="searchTag" @keyup.enter="handleSearch" type="text"
               placeholder="أدخل تاج الكلان (مثال: #2PYCUY8RG)"
@@ -122,7 +124,7 @@
           </button>
         </div>
         <!-- Error Message -->
-        <div v-if="error" class="mb-6 p-4 bg-red-500/10 border border-red-500/30 rounded-xl">
+        <div v-if="error" class="mt-6 p-4 bg-red-500/10 border border-red-500/30 rounded-xl">
           <p class="text-red-700 text-center font-semibold flex items-center justify-center gap-2">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
               <path fill-rule="evenodd"
@@ -132,33 +134,12 @@
             {{ error }}
           </p>
         </div>
-        <!-- War Filter -->
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-6 border-t border-sky-line">
-          <label for="warFilter" class="font-bold text-lg text-ink flex items-center gap-2">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-royal-600" fill="none" viewBox="0 0 24 24"
-              stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-            </svg>
-            عدد الحروب المحتسبة
-          </label>
-          <select v-model="warFilter" id="warFilter"
-            class="px-6 py-3 rounded-xl border-2 border-sky-line bg-[#f3f9ff] text-ink font-bold focus:border-royal-500 focus:outline-none cursor-pointer hover:bg-white transition-all">
-            <option :value="1">أول حرب فقط</option>
-            <option :value="2">أول حربين</option>
-            <option :value="3">أول 3 حروب</option>
-            <option :value="4">أول 4 حروب</option>
-            <option :value="5">أول 5 حروب</option>
-            <option :value="6">أول 6 حروب</option>
-            <option :value="7">كل الحروب (7)</option>
-          </select>
-        </div>
       </div>
     </div>
   </section>
-  <section v-if="stats.length" class="p-4 max-w-full overflow-x-auto" dir="rtl">
-    <div class="flex items-center justify-between mb-6">
-      <h2 class="text-3xl font-extrabold text-ink">
+  <section v-if="stats.length" dir="rtl">
+    <div class="flex flex-wrap items-center gap-3 mb-6">
+      <h2 class="me-auto text-2xl md:text-3xl font-extrabold text-ink">
         📊 إحصائيات لاعبي الكلان: <span class="text-royal-600">{{ clanName }}</span>
       </h2>
       <!-- PDF Export Button -->
@@ -169,15 +150,6 @@
             d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
         </svg>
         <span>تنزيل تقرير PDF</span>
-      </button>
-      <!-- Excel Export Button -->
-      <button @click="exportToExcel" :disabled="loading"
-        class="mr-3 px-6 py-3 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 disabled:from-slate-600 disabled:to-slate-600 text-white font-bold rounded-xl shadow-lg hover:shadow-green-500/25 transition-all transform hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 flex items-center gap-2">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-        </svg>
-        <span>تنزيل تقرير Excel</span>
       </button>
     </div>
     <!-- MVP Section -->
@@ -263,7 +235,7 @@
       </button>
     </div>
     <!-- War Breakdown Table (STRICT UI) -->
-    <div class="overflow-hidden card-game">
+    <div class="table-bleed overflow-x-auto card-game">
       <table class="w-full text-sm border-collapse">
         <thead
           class="bg-[#eef6ff] text-ink-soft uppercase text-[11px] font-bold tracking-wider sticky top-0 z-30 shadow-lg">
@@ -432,8 +404,8 @@
       </table>
     </div>
   </section>
-  <section
-    class="mt-8 p-4 card-game !border-2 !border-gold-400 max-w-full overflow-x-auto"
+  <section v-if="stats.length"
+    class="p-4 md:p-6 card-game !border-2 !border-gold-400"
     style="direction: rtl;">
     <!-- أقوى هجوم - Full Width -->
     <div class="bg-white rounded-xl p-6 border-2 border-green-200 border-t-8 !border-t-green-500 mb-8">
@@ -865,7 +837,7 @@
   </section>
   <!-- Custom PDF Export Section with Member Selection -->
   <section v-if="stats.length"
-    class="mt-8 p-6 card-game !border-2 !border-gold-400 max-w-full overflow-x-auto"
+    class="p-4 md:p-6 card-game !border-2 !border-gold-400"
     style="direction: rtl;">
     <h2 class="text-3xl font-black mb-6 text-ink flex items-center gap-3">
       <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"
@@ -978,6 +950,7 @@
       </button>
     </div>
   </section>
+  </div>
 </template>
 <script setup>
 import { getTownhallImage } from '../utils/townhall';
@@ -1844,6 +1817,8 @@ const handleSearch = async () => {
 // Function to fetch clan data
 // Returns true when the clan's stats were loaded. `group`: reuse an already loaded league group.
 const fetchClanData = async (append = false, group = null) => {
+  // Read the tag once: another load may change clanTag while this one is still running
+  const activeTag = clanTag.value;
   try {
     if (!append) {
       loading.value = true;
@@ -1851,7 +1826,7 @@ const fetchClanData = async (append = false, group = null) => {
       stats.value = [];
       clanName.value = '';
     }
-    const cwl = group || await fetchGroup(clanTag.value);
+    const cwl = group || await fetchGroup(activeTag);
     // جلب بيانات كل حرب بشكل متوازي (من الكاش لو اتجابت قبل كده؛ الحرب اللي تفشل بتتساب)
     const warDataArray = await Promise.all(
       warTagsOf(cwl).map((warTag) =>
@@ -1866,10 +1841,10 @@ const fetchClanData = async (append = false, group = null) => {
     const allPlayersMap = new Map()
     for (const warTag in warData) {
       const warInfo = warData[warTag]
-      if (warInfo.clan.tag.replace('#', '') === clanTag.value.replace('#', '')) {
+      if (warInfo.clan.tag.replace('#', '') === activeTag.replace('#', '')) {
         warInfo.clan.members.forEach(m => allPlayersMap.set(m.tag, m.name))
       }
-      if (warInfo.opponent.tag.replace('#', '') === clanTag.value.replace('#', '')) {
+      if (warInfo.opponent.tag.replace('#', '') === activeTag.replace('#', '')) {
         warInfo.opponent.members.forEach(m => allPlayersMap.set(m.tag, m.name))
       }
     }
@@ -1877,15 +1852,16 @@ const fetchClanData = async (append = false, group = null) => {
 
     // تحديد اسم الكلان من أول حرب تشمل الكلان
     const exampleWarTag = Object.keys(warData).find(tag =>
-      warData[tag].clan.tag.replace('#', '') === clanTag.value.replace('#', '') ||
-      warData[tag].opponent.tag.replace('#', '') === clanTag.value.replace('#', '')
+      warData[tag].clan.tag.replace('#', '') === activeTag.replace('#', '') ||
+      warData[tag].opponent.tag.replace('#', '') === activeTag.replace('#', '')
     )
     if (!exampleWarTag) {
       console.warn('Clan not found in any war')
       return false
     }
     if (!append) {
-      clanName.value = warData[exampleWarTag].clan.name
+      const exampleWar = warData[exampleWarTag]
+      clanName.value = exampleWar.clan.tag.replace('#', '') === activeTag.replace('#', '') ? exampleWar.clan.name : exampleWar.opponent.name
     }
 
     // بناء بيانات الإحصائيات لكل لاعب
@@ -1901,12 +1877,12 @@ const fetchClanData = async (append = false, group = null) => {
       for (const round of cwl.rounds) {
         const warTag = round.warTags.find(tag =>
           tag !== '#0' &&
-          (warData[tag]?.clan.tag.replace('#', '') === clanTag.value.replace('#', '') ||
-            warData[tag]?.opponent.tag.replace('#', '') === clanTag.value.replace('#', ''))
+          (warData[tag]?.clan.tag.replace('#', '') === activeTag.replace('#', '') ||
+            warData[tag]?.opponent.tag.replace('#', '') === activeTag.replace('#', ''))
         )
         if (warTag && warData[warTag]) {
           const warInfo = warData[warTag]
-          const clanSide = warInfo.clan.tag.replace('#', '') === clanTag.value.replace('#', '') ? 'clan' : 'opponent'
+          const clanSide = warInfo.clan.tag.replace('#', '') === activeTag.replace('#', '') ? 'clan' : 'opponent'
           const enemySide = clanSide === 'clan' ? 'opponent' : 'clan'
 
           const player = warInfo[clanSide].members.find(m => m.tag === targetTag)
@@ -1989,12 +1965,12 @@ const fetchClanData = async (append = false, group = null) => {
     loading.value = false;
   }
 };
-// Load default clan on mount
+// Load on mount: /clan/:clanTag/stats first, then ?tag=, else the default clan
 onMounted(async () => {
-  // Check if tag is provided in query params
-  if (route.query.tag) {
-    clanTag.value = route.query.tag;
-    searchTag.value = route.query.tag;
+  const fromRoute = route.params.clanTag ? decodeURIComponent(route.params.clanTag) : route.query.tag;
+  if (fromRoute) {
+    clanTag.value = fromRoute;
+    searchTag.value = fromRoute;
   }
   await fetchClanData();
 });
@@ -2161,14 +2137,12 @@ const getScoreBarColor = (score) => {
   if (score >= 60) return 'bg-yellow-500'
   return 'bg-red-500'
 }
-// Check for route parameter on mount
-onMounted(() => {
-  // Check if clanTag is provided as a route parameter
-  if (route.params.clanTag) {
-    const decoded = decodeURIComponent(route.params.clanTag);
-    clanTag.value = decoded;
-    searchTag.value = decoded;
-    fetchClanData();
-  }
-});
 </script>
+
+<style scoped>
+/* The war breakdown table uses the full window width (16px margin), not the page container */
+.table-bleed {
+  margin-left: calc(50% - 50vw + 1rem);
+  margin-right: calc(50% - 50vw + 1rem);
+}
+</style>
