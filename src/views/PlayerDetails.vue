@@ -193,197 +193,29 @@
         </div>
       </section>
     </div>
-    <!-- Clan Info -->
-    <div v-if="player?.clan"
-      class="bg-white p-6 rounded-3xl shadow-md border border-gray-200 overflow-hidden group hover:border-[#DC2626]/30 transition">
-      <div class="flex flex-col md:flex-row items-center gap-6">
-        <!-- Clan Badge -->
-        <div class="relative">
-          <img :src="player?.clan.badgeUrls.large" alt="شعار الكلان"
-            class="w-28 h-28 object-contain hover:scale-110 transition-transform duration-300" />
-        </div>
-        <!-- Clan Info -->
-        <div class="flex-1 text-center md:text-left">
-          <h2 class="text-3xl md:text-4xl font-black mb-2 text-[#0F172A] uppercase tracking-wider">
-            🏰 <span class="text-[#DC2626]">{{ player?.clan.name }}</span>
-          </h2>
-          <p
-            class="text-sm font-mono text-gray-500 mb-4 bg-gray-100 inline-block px-3 py-1 rounded-full border border-gray-200">
-            {{ player?.clan.tag }}</p>
-          <div>
-            <span class="bg-[#DC2626] px-6 py-2 rounded-xl text-white font-black text-lg shadow-sm">
-              مستوى {{ player?.clan.clanLevel }}
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
-    <!-- Town Hall & Builder Base -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <!-- Home Base -->
-      <div class="bg-white p-6 rounded-3xl shadow-md border border-gray-200 group hover:border-[#DC2626]/30 transition">
-        <h2
-          class="text-2xl font-black mb-6 text-center text-[#0F172A] uppercase tracking-widest border-b border-gray-100 pb-3">
-          🏡 <span class="text-[#DC2626]">القرية الرئيسية</span>
-        </h2>
-        <div class="space-y-4">
-          <!-- Town Hall -->
-          <div class="bg-gray-50 rounded-xl p-4 border border-gray-200">
-            <p class="text-gray-500 text-sm mb-1">التاون هول</p>
-            <div class="flex items-center justify-between">
-              <span class="text-[#0F172A] font-black text-2xl">مستوى {{ player?.townHallLevel }}</span>
-              <span class="text-[#DC2626] text-sm font-bold">⚙️ السلاح: {{ player?.townHallWeaponLevel }}</span>
+    <!-- Player info: one card, titled sections, items in a 4-column grid (icon box + label + value) -->
+    <div dir="rtl" class="rounded-2xl border border-[#e8ecf2] bg-white p-6 shadow-sm">
+      <section v-for="(section, si) in infoSections" :key="section.title" :class="si ? 'mt-8' : ''">
+        <h2 class="mb-5 border-b border-[#eef1f5] pb-3 text-lg font-bold text-ink">{{ section.title }}</h2>
+        <div class="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div v-for="item in section.items" :key="item.key" class="flex min-w-0 items-center gap-3">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#f3f5f8] text-ink">
+              <img v-if="item.img" :src="item.img" alt="" class="h-8 w-8 object-contain" />
+              <svg v-else class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path v-for="(d, di) in INFO_ICONS[item.icon]" :key="di" :d="d" />
+              </svg>
             </div>
-          </div>
-          <!-- League -->
-          <div v-if="player?.league" class="bg-gray-50 rounded-xl p-4 border border-gray-200 flex items-center gap-4">
-            <img :src="player?.league.iconUrls?.medium" alt="الدوري" class="w-16 h-16 drop-shadow-lg" />
-            <div class="flex-1">
-              <p class="text-gray-500 text-sm">الدوري</p>
-              <p class="text-[#0F172A] font-bold text-lg">{{ player?.league.name }}</p>
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-ink-soft">{{ item.label }}</p>
+              <p class="truncate text-base font-bold text-ink" :dir="item.ltr ? 'ltr' : null" :title="String(item.value)">
+                {{ item.value }}
+              </p>
             </div>
           </div>
         </div>
-      </div>
-      <!-- Builder Base -->
-      <div class="bg-white p-6 rounded-3xl shadow-md border border-gray-200 group hover:border-[#DC2626]/30 transition">
-        <h2
-          class="text-2xl font-black mb-6 text-center text-[#0F172A] uppercase tracking-widest border-b border-gray-100 pb-3">
-          🛠️ <span class="text-[#DC2626]">قرية البنّاء</span>
-        </h2>
-        <div class="space-y-4">
-          <!-- Builder Hall -->
-          <div class="bg-gray-50 rounded-xl p-4 border border-gray-200">
-            <p class="text-gray-500 text-sm mb-1">قاعة البنّاء</p>
-            <span class="text-[#0F172A] font-black text-2xl">مستوى {{ player?.builderHallLevel }}</span>
-          </div>
-          <!-- Trophies -->
-          <div class="bg-gray-50 rounded-xl p-4 border border-gray-200">
-            <p class="text-gray-500 text-sm mb-2">الكؤوس</p>
-            <div class="flex items-center justify-between">
-              <span class="text-[#0F172A] font-bold text-xl">🏆 {{ player?.builderBaseTrophies }}</span>
-              <span class="text-[#DC2626] text-sm font-bold">الأفضل: {{ player?.bestBuilderBaseTrophies }}</span>
-            </div>
-          </div>
-          <!-- League -->
-          <div v-if="player?.builderBaseLeague" class="bg-gray-50 rounded-xl p-4 border border-gray-200">
-            <p class="text-gray-500 text-sm mb-1">الدوري</p>
-            <p class="text-[#0F172A] font-bold">{{ player?.builderBaseLeague.name }}</p>
-          </div>
-        </div>
-      </div>
+      </section>
     </div>
-    <!-- Legend Statistics -->
-    <div v-if="player?.legendStatistics"
-      class="bg-white p-6 rounded-3xl shadow-md border border-gray-200 border-l-4 border-l-[#DC2626] group hover:shadow-lg transition">
-      <h2
-        class="text-2xl font-black mb-6 text-center text-[#0F172A] uppercase tracking-widest border-b border-gray-100 pb-3">
-        👑 <span class="text-[#DC2626]">إحصائيات الأساطير</span>
-      </h2>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <!-- Current Trophies -->
-        <div class="bg-gray-50 rounded-xl p-5 border border-gray-200 text-center">
-          <p class="text-gray-500 text-sm mb-2">الحالي</p>
-          <p class="text-[#0F172A] font-black text-3xl">{{ player?.legendStatistics.legendTrophies }}</p>
-          <p class="text-[#DC2626] text-xs mt-1 font-semibold">الكؤوس</p>
-        </div>
-        <!-- Best Season -->
-        <div v-if="player?.legendStatistics.bestSeason"
-          class="bg-gray-50 rounded-xl p-5 border border-gray-200 text-center">
-          <p class="text-gray-500 text-sm mb-2">أفضل موسم</p>
-          <p class="text-[#0F172A] font-black text-2xl">المركز #{{ player?.legendStatistics.bestSeason.rank }}</p>
-          <p class="text-[#DC2626] text-xs mt-1 font-semibold">{{ player?.legendStatistics.bestSeason.trophies }}
-            كأس</p>
-        </div>
-        <!-- Best Builder -->
-        <div v-if="player?.legendStatistics.bestBuilderBaseSeason"
-          class="bg-gray-50 rounded-xl p-5 border border-gray-200 text-center">
-          <p class="text-gray-500 text-sm mb-2">أفضل موسم بنّاء</p>
-          <p class="text-[#0F172A] font-black text-2xl">المركز #{{ player?.legendStatistics.bestBuilderBaseSeason.rank }}
-          </p>
-          <p class="text-[#DC2626] text-xs mt-1 font-semibold">{{ player?.legendStatistics.bestBuilderBaseSeason.trophies
-          }} كأس</p>
-        </div>
-      </div>
-    </div>
-    <!-- Role & Achievements -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <!-- Profile -->
-      <div class="bg-white p-6 rounded-3xl shadow-md border border-gray-200 group hover:border-[#DC2626]/30 transition">
-        <h2
-          class="text-2xl font-black mb-6 text-center text-[#0F172A] uppercase tracking-widest border-b border-gray-100 pb-3">
-          👤 <span class="text-[#DC2626]">الملف الشخصي</span>
-        </h2>
-        <div class="space-y-3">
-          <div class="bg-gray-50 rounded-xl p-4 border border-gray-200 flex justify-between items-center">
-            <span class="text-gray-500">الرتبة</span>
-            <span class="text-[#0F172A] font-bold">{{ roleLabel }}</span>
-          </div>
-          <div class="bg-gray-50 rounded-xl p-4 border border-gray-200 flex justify-between items-center">
-            <span class="text-gray-500">المشاركة في الحروب</span>
-            <span class="text-[#0F172A] font-bold">{{ player?.warPreference === 'in' ? '⚔️ مشارك' : '🛡️ غير مشارك'
-            }}</span>
-          </div>
-          <div class="bg-gray-50 rounded-xl p-4 border border-gray-200">
-            <p class="text-gray-500 text-sm mb-2">التبرعات</p>
-            <div class="flex justify-between items-center">
-              <span class="text-[#0F172A] font-bold text-lg">↑ {{ player?.donations }}</span>
-              <span class="text-[#DC2626] font-bold text-lg">↓ {{ player?.donationsReceived }}</span>
-            </div>
-          </div>
-          <div class="bg-gray-50 rounded-xl p-4 border border-gray-200 flex justify-between items-center">
-            <span class="text-gray-500">عاصمة الكلان</span>
-            <span class="text-[#DC2626] font-bold text-lg">{{ formatNumber(player?.clanCapitalContributions) }}</span>
-          </div>
-        </div>
-      </div>
-      <!-- Achievements -->
-      <div class="bg-white p-6 rounded-3xl shadow-md border border-gray-200 group hover:border-[#DC2626]/30 transition">
-        <h2
-          class="text-2xl font-black mb-6 text-center text-[#0F172A] uppercase tracking-widest border-b border-gray-100 pb-3">
-          🏆 <span class="text-[#DC2626]">الإنجازات</span>
-        </h2>
-        <div class="space-y-4">
-          <div class="bg-gray-50 rounded-xl p-6 border border-gray-200 text-center">
-            <p class="text-gray-500 text-sm mb-2">عدد الإنجازات</p>
-            <p class="text-[#0F172A] font-black text-5xl">{{ player?.achievements?.length }}</p>
-          </div>
-          <div class="bg-gray-50 rounded-xl p-6 border border-gray-200 text-center">
-            <p class="text-gray-500 text-sm mb-2">النجوم المكتسبة</p>
-            <p class="text-[#DC2626] font-black text-5xl">⭐ {{player?.achievements?.reduce((sum, a) => sum + a.stars, 0)
-            }}</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  <!-- Labels -->
-  <div v-if="player?.labels && player?.labels.length > 0"
-    class="bg-white p-6 rounded-3xl shadow-md border border-gray-200">
-    <h2 class="text-2xl font-black mb-6 text-center text-[#0F172A] border-b border-gray-100 pb-3">
-      🏷️ <span class="text-[#DC2626]">الشارات</span>
-    </h2>
-    <div class="flex flex-wrap justify-center gap-3">
-      <div v-for="label in player?.labels" :key="label.id"
-        class="group flex items-center gap-3 px-4 py-2 bg-gray-50 border border-gray-200 rounded-2xl hover:scale-110 hover:border-[#DC2626]/40 transition-all duration-300 hover:shadow-sm">
-        <img :src="label.iconUrls.small" class="w-8 h-8 drop-shadow group-hover:rotate-12 transition-transform"
-          :alt="label.name" />
-        <span class="text-[#0F172A] font-bold text-sm">{{ label.name }}</span>
-      </div>
-    </div>
-  </div>
-  <!-- Player House -->
-  <div v-if="player?.playerHouse" class="bg-white p-6 rounded-3xl shadow-md border border-gray-200">
-    <h2 class="text-2xl font-black mb-6 text-center text-[#0F172A] border-b border-gray-100 pb-3">
-      🏠 <span class="text-[#DC2626]">بيت اللاعب</span>
-    </h2>
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-      <div v-for="elem in player?.playerHouse.elements" :key="elem.type"
-        class="bg-gray-50 rounded-xl p-4 border border-gray-200 flex flex-col items-center">
-        <p class="text-gray-500 text-xs uppercase tracking-widest mb-1">{{ elem.type }}</p>
-        <p class="text-[#0F172A] font-black text-xl">#{{ elem.id }}</p>
-      </div>
-    </div>
-  </div>
   </div>
 </template>
 <script setup>
@@ -413,6 +245,82 @@ const error = ref(false)
 // Header: role label, stats row, copy tag
 const ROLE_LABELS = { leader: 'القائد', coLeader: 'قائد مساعد', admin: 'نائب', member: 'عضو' }
 const roleLabel = computed(() => ROLE_LABELS[player.value?.role] ?? player.value?.role)
+// ---- Player info card (clan, villages, legend stats, profile, achievements, labels, house) ----
+// Outline icons for the info items (24×24 paths); items with a game image use `img` instead.
+const INFO_ICONS = {
+  tag: ['M4 9h16', 'M4 15h16', 'M10 3L8 21', 'M16 3l-2 18'],
+  level: ['M12 3l9 5-9 5-9-5 9-5z', 'M3 13l9 5 9-5', 'M3 17l9 5 9-5'],
+  weapon: ['M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6z'],
+  trophy: ['M8 21h8', 'M12 17v4', 'M7 4h10v5a5 5 0 0 1-10 0V4z', 'M17 5h3a3 3 0 0 1-3 4', 'M7 5H4a3 3 0 0 0 3 4'],
+  star: ['M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z'],
+  user: ['M20 21a8 8 0 0 0-16 0', 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],
+  swords: ['M14.5 17.5L3 6V3h3l11.5 11.5', 'M13 19l6-6', 'M16 16l4 4', 'M19 21l2-2'],
+  up: ['M12 19V5', 'M5 12l7-7 7 7'],
+  down: ['M12 5v14', 'M19 12l-7 7-7-7'],
+  castle: ['M3 21h18', 'M5 21V8l2-1 2 1v3h6V8l2-1 2 1v13', 'M10 21v-5h4v5'],
+  award: ['M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12z', 'M8.2 13.9L7 22l5-3 5 3-1.2-8.1'],
+  crown: ['M3 18h18', 'M3 18L4 7l5 4 3-6 3 6 5-4 1 11'],
+  house: ['M3 10l9-7 9 7v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10z', 'M9 22V12h6v10'],
+}
+const HOUSE_PARTS = { ground: 'الأرضية', walls: 'الأسوار', roof: 'السقف', decoration: 'الزينة' }
+
+const infoSections = computed(() => {
+  const p = player.value
+  if (!p) return []
+  const sections = []
+  const add = (title, items) => {
+    const shown = items.filter(Boolean)
+    if (shown.length) sections.push({ title, items: shown })
+  }
+
+  add('بيانات الكلان', p.clan ? [
+    { key: 'clan', label: 'الكلان', value: p.clan.name, img: p.clan.badgeUrls?.medium || p.clan.badgeUrls?.large },
+    { key: 'clanTag', label: 'تاج الكلان', value: p.clan.tag, icon: 'tag', ltr: true },
+    { key: 'clanLevel', label: 'مستوى الكلان', value: p.clan.clanLevel, icon: 'level' },
+  ] : [])
+
+  add('القرية الرئيسية', [
+    { key: 'th', label: 'التاون هول', value: `مستوى ${p.townHallLevel}`, img: getTownhallImage(p.townHallLevel) },
+    p.townHallWeaponLevel && { key: 'weapon', label: 'السلاح', value: `مستوى ${p.townHallWeaponLevel}`, icon: 'weapon' },
+    { key: 'trophies', label: 'الكؤوس', value: p.trophies ?? 0, icon: 'trophy' },
+    p.league && { key: 'league', label: 'الدوري', value: p.league.name, img: p.league.iconUrls?.medium || p.league.iconUrls?.small },
+  ])
+
+  add('قرية البنّاء', [
+    p.builderHallLevel && { key: 'bh', label: 'قاعة البنّاء', value: `مستوى ${p.builderHallLevel}`, icon: 'castle' },
+    p.builderHallLevel && { key: 'bbTrophies', label: 'الكؤوس', value: p.builderBaseTrophies ?? 0, icon: 'trophy' },
+    p.builderHallLevel && { key: 'bbBest', label: 'أفضل كؤوس', value: p.bestBuilderBaseTrophies ?? 0, icon: 'star' },
+    p.builderBaseLeague && { key: 'bbLeague', label: 'الدوري', value: p.builderBaseLeague.name, icon: 'award' },
+  ])
+
+  const legend = p.legendStatistics
+  add('إحصائيات الأساطير', legend ? [
+    { key: 'legendNow', label: 'الكؤوس الحالية', value: legend.legendTrophies ?? 0, icon: 'crown' },
+    legend.bestSeason && { key: 'legendBest', label: 'أفضل موسم', value: `المركز #${legend.bestSeason.rank} · ${legend.bestSeason.trophies} كأس`, icon: 'crown' },
+    legend.bestBuilderBaseSeason && { key: 'legendBuilder', label: 'أفضل موسم بنّاء', value: `المركز #${legend.bestBuilderBaseSeason.rank} · ${legend.bestBuilderBaseSeason.trophies} كأس`, icon: 'crown' },
+  ] : [])
+
+  add('الملف الشخصي', [
+    { key: 'role', label: 'الرتبة', value: roleLabel.value || '—', icon: 'user' },
+    { key: 'war', label: 'المشاركة في الحروب', value: p.warPreference === 'in' ? 'مشارك' : 'غير مشارك', icon: 'swords' },
+    { key: 'donations', label: 'التبرعات', value: p.donations ?? 0, icon: 'up' },
+    { key: 'received', label: 'المستلم', value: p.donationsReceived ?? 0, icon: 'down' },
+    { key: 'capital', label: 'عاصمة الكلان', value: formatNumber(p.clanCapitalContributions), icon: 'castle' },
+  ])
+
+  add('الإنجازات', [
+    { key: 'achievements', label: 'عدد الإنجازات', value: p.achievements?.length ?? 0, icon: 'award' },
+    { key: 'achStars', label: 'النجوم المكتسبة', value: (p.achievements || []).reduce((sum, a) => sum + a.stars, 0), icon: 'star' },
+  ])
+
+  add('الشارات', (p.labels || []).map((l) => ({ key: `label-${l.id}`, label: 'شارة', value: l.name, img: l.iconUrls?.small })))
+
+  add('بيت اللاعب', (p.playerHouse?.elements || []).map((e) => ({
+    key: `house-${e.type}`, label: HOUSE_PARTS[e.type] || e.type, value: `#${e.id}`, icon: 'house', ltr: true,
+  })))
+
+  return sections
+})
 const headerStats = computed(() => [
   { label: 'الكؤوس', value: player.value?.trophies ?? 0 },
   { label: 'أعلى كؤوس', value: player.value?.bestTrophies ?? 0 },
