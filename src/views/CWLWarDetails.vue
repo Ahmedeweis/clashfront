@@ -105,12 +105,20 @@
 
 
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="card-game border-t-4 !border-t-royal-500 p-6">
-            <h3 class="text-2xl font-black text-royal-600 mb-6 flex items-center gap-2">
-              <span>👑</span> لاعبي القبيلة
-            </h3>
-            <div class="space-y-3 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
+        <!-- Player lists: closed by default, the title opens the whole list -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          <details class="group card-game border-t-4 !border-t-royal-500 p-6">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
+              <h3 class="text-2xl font-black text-royal-600 flex items-center gap-2">
+                <span>👑</span> لاعبي القبيلة
+                <span class="text-sm font-bold text-ink-soft">({{ war.clan.members.length }})</span>
+              </h3>
+              <svg class="h-6 w-6 shrink-0 text-royal-600 transition-transform duration-200 group-open:rotate-180" fill="none"
+                viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </summary>
+            <div class="mt-6 space-y-3 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
               <div v-for="member in war.clan.members" :key="member.tag"
                 class="bg-[#f7fbff] rounded-xl p-4 border-2 border-sky-line hover:border-gold-400 transition-all">
                 <div class="flex justify-between items-start mb-3">
@@ -158,13 +166,20 @@
                 </div>
               </div>
             </div>
-          </div>
+          </details>
 
-          <div class="card-game border-t-4 !border-t-red-500 p-6">
-            <h3 class="text-2xl font-black text-red-600 mb-6 flex items-center gap-2">
-              <span>⚔️</span> لاعبي الخصم
-            </h3>
-            <div class="space-y-3 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
+          <details class="group card-game border-t-4 !border-t-red-500 p-6">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
+              <h3 class="text-2xl font-black text-red-600 flex items-center gap-2">
+                <span>⚔️</span> لاعبي الخصم
+                <span class="text-sm font-bold text-ink-soft">({{ war.opponent.members.length }})</span>
+              </h3>
+              <svg class="h-6 w-6 shrink-0 text-red-600 transition-transform duration-200 group-open:rotate-180" fill="none"
+                viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </summary>
+            <div class="mt-6 space-y-3 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
               <div v-for="member in war.opponent.members" :key="member.tag"
                 class="bg-[#fff8f8] rounded-xl p-4 border-2 border-red-100 hover:border-gold-400 transition-all">
                 <div class="flex justify-between items-start mb-3">
@@ -211,7 +226,7 @@
                 </div>
               </div>
             </div>
-          </div>
+          </details>
         </div>
 
 
