@@ -414,7 +414,7 @@
       </button>
     </div>
     <!-- أقوى هجوم - Full Width -->
-    <div ref="attackRef" class="bg-white rounded-xl p-6 border-2 border-green-200 border-t-8 !border-t-green-500 mb-8">
+    <div ref="attackRef" class="bg-white rounded-xl p-6 border-2 border-green-200 mb-8">
       <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
       <h3 class="text-3xl font-black text-ink flex items-center gap-3">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-green-600" fill="none" viewBox="0 0 24 24"
@@ -632,7 +632,7 @@
       </div>
     </div>
     <!-- أقوى دفاع - Full Width -->
-    <div ref="defenseRef" class="bg-white rounded-xl p-6 border-2 border-sky-line border-t-8 !border-t-royal-500">
+    <div ref="defenseRef" class="bg-white rounded-xl p-6 border-2 border-sky-line">
       <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
       <h3 class="text-3xl font-black text-ink flex items-center gap-3">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24"
@@ -972,7 +972,7 @@
 import { getTownhallImage } from '../utils/townhall';
 import { ref, onMounted, computed } from 'vue'
 import { toPng } from 'html-to-image'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { fetchGroup, fetchWar, warTagsOf } from '../composables/cwlCache'
 import { topClans } from '../constants/clans'
 import { useClanSummaries } from '../composables/useClanSummaries'
@@ -1009,6 +1009,7 @@ const createIcons = async (count, type) => {
   return canvas.toDataURL('image/png')
 }
 const route = useRoute()
+const router = useRouter()
 const clanTag = ref("#2PYCUY8RG");
 const searchTag = ref("");
 const stats = ref([])
@@ -1031,8 +1032,23 @@ const activePrimaryTag = ref('')
 const activeGroup = ref(null)
 const sameTag = (a, b) => String(a).replace('#', '').toLowerCase() === String(b).replace('#', '').toLowerCase()
 const groupHas = (group, tag) => !!group?.clans?.some((c) => sameTag(c.tag, tag))
-// Select primary clan: load its group, then load its stats
-const selectPrimaryClan = async (tag) => {
+// ---- Remember the selection (primary clan, shown clan, 'all group' mode) ----
+// Kept in the browser and in the URL (/clan/<tag>/stats), so leaving the page and coming
+// back (or reopening the site) shows the same clan.
+const VIEW_KEY = 'clan_stats_view';
+const readView = () => {
+  try { return JSON.parse(localStorage.getItem(VIEW_KEY) || 'null') || {}; } catch { return {}; }
+};
+const rememberView = (all = false) => {
+  const view = { primary: activePrimaryTag.value || '', clan: clanTag.value, all };
+  try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)); } catch { /* storage blocked */ }
+  const shown = all ? (activePrimaryTag.value || clanTag.value) : clanTag.value;
+  if (shown && !sameTag(route.params.clanTag || '', shown)) {
+    router.replace({ name: 'ClanMembersStats', params: { clanTag: shown }, query: route.query });
+  }
+};
+// Load a primary clan's league group (the other clans shown under the primary clans)
+const loadGroup = async (tag) => {
   activePrimaryTag.value = tag;
   cwlGroupClans.value = [];
   activeGroup.value = null;
@@ -1049,7 +1065,10 @@ const selectPrimaryClan = async (tag) => {
   } finally {
     cwlGroupLoading.value = false;
   }
-  // Also load stats for this primary clan
+};
+// Select primary clan: load its group, then load its stats
+const selectPrimaryClan = async (tag) => {
+  await loadGroup(tag);
   await selectClan(tag);
 };
 // Function to fetch all clans in the group with delay
@@ -1065,6 +1084,8 @@ const fetchAllGroupClans = async () => {
     }
   });
   if (clansToLoad.length === 0) return;
+  clanTag.value = clansToLoad[0].tag;
+  rememberView(true);
   loadingAll.value = true;
   loadedClansCount.value = 0;
   totalClansToLoad.value = clansToLoad.length;
@@ -1093,6 +1114,7 @@ const fetchAllGroupClans = async () => {
 const selectClan = async (tag) => {
   clanTag.value = tag;
   searchTag.value = tag;
+  rememberView();
   // A clan of the loaded group is read from that group (works even if its own group is gone)
   await fetchClanData(false, groupHas(activeGroup.value, tag) ? activeGroup.value : null);
 };
@@ -1829,6 +1851,13 @@ const handleSearch = async () => {
     tag = '#' + tag;
   }
   clanTag.value = tag;
+  // A searched clan outside the loaded group is not part of the primary selection
+  if (!groupHas(activeGroup.value, tag)) {
+    activePrimaryTag.value = '';
+    activeGroup.value = null;
+    cwlGroupClans.value = [];
+  }
+  rememberView();
   await fetchClanData();
 };
 // Function to fetch clan data
@@ -2016,14 +2045,32 @@ const saveImage = async (key) => {
     savingImage.value = ''
   }
 }
-// Load on mount: /clan/:clanTag/stats first, then ?tag=, else the default clan
+// Load on mount. Shown clan: the URL (/clan/<tag>/stats or ?tag=), else the last one shown, else
+// the first site clan. The remembered primary clan and its group come back too, and so does the
+// 'all group' mode when the page reopens on the same selection.
 onMounted(async () => {
-  const fromRoute = route.params.clanTag ? decodeURIComponent(route.params.clanTag) : route.query.tag;
-  if (fromRoute) {
-    clanTag.value = fromRoute;
-    searchTag.value = fromRoute;
+  const saved = readView();
+  const fromUrl = route.params.clanTag ? decodeURIComponent(route.params.clanTag) : route.query.tag;
+  const target = fromUrl || saved.clan || topClans[0].tag;
+  const sameAsSaved = !!saved.clan && sameTag(target, saved.clan);
+
+  let primary = '';
+  if (saved.primary && (sameAsSaved || saved.all)) primary = saved.primary;
+  else if (topClans.some((c) => sameTag(c.tag, target))) primary = topClans.find((c) => sameTag(c.tag, target)).tag;
+  if (primary) await loadGroup(primary);
+
+  // A link to another clan (e.g. from the league page) wins over the saved group
+  if (primary && !groupHas(activeGroup.value, target) && !sameTag(primary, target)) {
+    activePrimaryTag.value = '';
+    activeGroup.value = null;
+    cwlGroupClans.value = [];
   }
-  await fetchClanData();
+
+  if (saved.all && sameAsSaved && activePrimaryTag.value) {
+    await fetchAllGroupClans();
+  } else {
+    await selectClan(target);
+  }
 });
 const processedStats = computed(() => {
   return stats.value.map(player => {
