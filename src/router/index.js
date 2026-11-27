@@ -38,8 +38,9 @@ const routes = [
     props: true
   },
   {
-    path: "/serein",
-    name: "SereinKillSwitch", meta: { title: 'Serein Kill Switch' },
+    // Private page: only opens with the secret key in the link (see the view)
+    path: "/p/:key",
+    name: "SereinKillSwitch", meta: { title: 'Clash System' },
     component: () => import("../views/SereinKillSwitch.vue"),
   },
   {

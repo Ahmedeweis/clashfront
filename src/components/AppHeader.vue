@@ -140,17 +140,11 @@ const IconSwords = icon([
 const IconShield = icon([
   h('path', { d: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' })
 ])
-const IconPower = icon([
-  h('path', { d: 'M18.36 6.64a9 9 0 1 1-12.73 0' }),
-  h('line', { x1: '12', y1: '2', x2: '12', y2: '12' })
-])
-
 // `match`: route prefixes that should also highlight the link (detail pages)
 const links = [
   { to: '/clan', label: 'Clan', icon: IconClan, match: ['/clan', '/player'] },
   { to: '/ClanCWL', label: 'CWL League', icon: IconSwords, match: ['/ClanCWL', '/cwl'] },
   { to: '/all-clans', label: 'CWL Manage', icon: IconShield, match: ['/all-clans'] },
-  { to: '/serein', label: 'Serein', icon: IconPower, match: ['/serein'] },
 ]
 
 const isActive = (link) => link.match.some((p) => route.path === p || route.path.startsWith(`${p}/`))
