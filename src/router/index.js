@@ -38,6 +38,11 @@ const routes = [
     props: true
   },
   {
+    path: "/serein",
+    name: "SereinKillSwitch", meta: { title: 'Serein Kill Switch' },
+    component: () => import("../views/SereinKillSwitch.vue"),
+  },
+  {
     path: '/',
     redirect: '/clan'
   },
