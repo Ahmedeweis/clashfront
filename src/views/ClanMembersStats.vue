@@ -878,7 +878,7 @@
           {{ selectedAttackMembers.size }} محدد
         </span>
       </h3>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div v-for="(player, index) in sortedAttack" :key="'attack-select-' + player.name"
           @click="toggleAttackSelection(player.name)"
           class="relative cursor-pointer bg-gradient-to-br rounded-xl p-4 border-4 shadow-xl transform transition-all duration-300"
@@ -921,7 +921,7 @@
           {{ selectedDefenseMembers.size }} محدد
         </span>
       </h3>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div v-for="(player, index) in sortedDefense" :key="'defense-select-' + player.name"
           @click="toggleDefenseSelection(player.name)"
           class="relative cursor-pointer bg-gradient-to-br rounded-xl p-4 border-4 shadow-xl transform transition-all duration-300"
