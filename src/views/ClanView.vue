@@ -11,10 +11,10 @@
     <section v-if="clan" class="p-8 space-y-10 bg-gray-50">
       <!-- ✅ شريط الكلانات فوق -->
       <div class="mx-auto mb-10 grid max-w-6xl grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-        <button v-for="c in topClans" :key="c.tag" type="button"
+        <div v-for="c in topClans" :key="c.tag" role="button" tabindex="0"
           class="cursor-pointer flex flex-col items-center rounded-2xl border bg-white p-4 text-center shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
           :class="clan.tag === c.tag ? 'border-[#DC2626] ring-2 ring-[#DC2626]/20' : 'border-gray-200 hover:border-[#DC2626]/40'"
-          @click="selectClan(c.tag)">
+          @click="selectClan(c.tag)" @keydown.enter.self="selectClan(c.tag)" @keydown.space.self.prevent="selectClan(c.tag)">
           <img :src="clanSummaries[c.tag]?.badgeUrls?.medium || '/master.png'" alt="شعار الكلان"
             class="mb-3 h-16 w-16 object-contain" loading="lazy" />
           <h3 class="w-full truncate text-sm font-bold text-[#0F172A]" :title="clanSummaries[c.tag]?.name || c.name">
@@ -29,7 +29,42 @@
             </template>
             <span v-else class="h-4 w-24 animate-pulse rounded bg-gray-100"></span>
           </div>
-        </button>
+          <!-- التاج واللينك: نسخ التاج، نسخ لينك الكلان، فتح الكلان في اللعبة -->
+          <div class="mt-3 flex w-full flex-col items-center gap-2 border-t border-gray-100 pt-3">
+            <button type="button" dir="ltr" data-tip="نسخ تاج الكلان" aria-label="نسخ تاج الكلان"
+              @click.stop="copyText(c.tag, `${c.tag}:tag`, 'تم نسخ تاج الكلان')"
+              class="tip inline-flex max-w-full items-center gap-1 rounded-lg border border-[#f1f1f4] bg-[#f9f9f9] px-2 py-1 font-mono text-xs font-semibold text-[#DC2626] transition-colors hover:border-[#DC2626]/30">
+              <span class="truncate">{{ c.tag }}</span>
+              <svg v-if="copiedKey !== `${c.tag}:tag`" class="h-3.5 w-3.5 shrink-0 text-[#99a1b7]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" />
+              </svg>
+              <svg v-else class="h-3.5 w-3.5 shrink-0 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" data-tip="نسخ لينك الكلان" aria-label="نسخ لينك الكلان"
+                @click.stop="copyText(clanLink(c.tag), `${c.tag}:link`, 'تم نسخ لينك الكلان')"
+                class="tip flex h-8 w-8 items-center justify-center rounded-lg border border-[#f1f1f4] bg-[#f9f9f9] text-[#78829d] transition-colors hover:border-[#DC2626]/30 hover:text-[#DC2626]">
+                <svg v-if="copiedKey !== `${c.tag}:link`" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                </svg>
+                <svg v-else class="h-4 w-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </button>
+              <a :href="clanLink(c.tag)" target="_blank" rel="noopener noreferrer" data-tip="افتح الكلان في اللعبة"
+                aria-label="افتح الكلان في اللعبة" @click.stop
+                class="tip flex h-8 w-8 items-center justify-center rounded-lg border border-[#f1f1f4] bg-[#f9f9f9] text-[#78829d] transition-colors hover:border-[#DC2626]/30 hover:text-[#DC2626]">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="3" />
+                  <path d="M10 14L16 8" /><path d="M10 8h6v6" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
       <!-- القسم الرئيسي: شعار واسم الكلان -->
       <div dir="rtl" class="mx-auto max-w-6xl rounded-2xl border border-[#f1f1f4] bg-white text-[#1b1c31] shadow-sm">
@@ -43,8 +78,8 @@
           <div class="min-w-0 flex-1 space-y-3 text-center md:text-start">
             <h1 class="break-words text-2xl font-extrabold md:text-3xl">{{ clan.name }}</h1>
             <div class="flex flex-wrap items-center justify-center gap-2 md:justify-start">
-              <button type="button" dir="ltr" title="نسخ التاج" @click="copyTag"
-                class="inline-flex items-center gap-1.5 rounded-lg border border-[#f1f1f4] bg-[#f9f9f9] px-2.5 py-1 font-mono text-sm font-semibold text-[#DC2626] transition-colors hover:border-[#DC2626]/30">
+              <button type="button" dir="ltr" data-tip="نسخ تاج الكلان" aria-label="نسخ تاج الكلان" @click="copyTag"
+                class="tip inline-flex items-center gap-1.5 rounded-lg border border-[#f1f1f4] bg-[#f9f9f9] px-2.5 py-1 font-mono text-sm font-semibold text-[#DC2626] transition-colors hover:border-[#DC2626]/30">
                 {{ clan.tag }}
                 <svg v-if="!tagCopied" class="h-3.5 w-3.5 text-[#99a1b7]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" />
@@ -226,6 +261,7 @@ import InfoCard from '../components/InfoCard.vue';
 import ClanWarLog from '../components/ClanWarLog.vue';
 import { leagueIconUrl } from '../utils/leagues';
 import { useClanSummaries } from '../composables/useClanSummaries';
+import { showToast } from '../composables/useToast';
 const activeTab = ref('members');
 const clan = ref(null);
 const loading = ref(true);
@@ -241,11 +277,32 @@ watch(() => route.query.tag, () => {
   activeTab.value = 'members';
   loadClan(currentTag());
 });
+// Copy to the clipboard (with a fallback for browsers without the Clipboard API)
+const writeClipboard = async (text) => {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const el = Object.assign(document.createElement('textarea'), { value: text });
+    document.body.appendChild(el);
+    el.select();
+    document.execCommand('copy');
+    el.remove();
+  }
+};
 const tagCopied = ref(false);
 const copyTag = async () => {
-  await navigator.clipboard.writeText(clan.value.tag);
+  await writeClipboard(clan.value.tag);
+  showToast('تم نسخ تاج الكلان');
   tagCopied.value = true;
   setTimeout(() => (tagCopied.value = false), 1500);
+};
+// Copy from the clan cards (tag or in-game link); copiedKey shows the check mark for 1.5s
+const copiedKey = ref('');
+const copyText = async (text, key, toast) => {
+  await writeClipboard(text);
+  showToast(toast);
+  copiedKey.value = key;
+  setTimeout(() => { if (copiedKey.value === key) copiedKey.value = ''; }, 1500);
 };
 
 // Badge, name and war league for the clan cards at the top
@@ -274,7 +331,7 @@ const sortedMembers = computed(() => {
   return [...clan.value.memberList].sort((a, b) => b.townHallLevel - a.townHallLevel);
 });
 // الكلانات الأربعة الثابتة
-import { topClans } from "../constants/clans";
+import { topClans, clanLink } from "../constants/clans";
 const loadClan = async (tag) => {
   loading.value = true
   error.value = false

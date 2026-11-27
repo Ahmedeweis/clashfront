@@ -68,7 +68,7 @@
             <p class="text-[9px] truncate" :class="clanTag === clan.tag ? 'text-yellow-500/70' : 'text-slate-600'">{{
               clan.tag }}</p>
           </div>
-          <img :src="clan.badgeUrls?.medium || clan.badgeUrls?.small" alt="Badge"
+          <img :src="clan.badgeUrls?.medium || clan.badgeUrls?.small" alt="شعار الكلان"
             class="w-7 h-7 drop-shadow-md shrink-0" />
         </button>
       </div>
@@ -88,7 +88,7 @@
             class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 mb-2">
             🔍 البحث عن كلان
           </h2>
-          <p class="text-slate-400 text-sm">ابحث عن إحصائيات أي كلان في CWL</p>
+          <p class="text-slate-400 text-sm">ابحث عن إحصائيات أي كلان في الدوري</p>
         </div>
         <!-- Search Input -->
         <div class="flex gap-3 items-center mb-6" style="direction: rtl;">
@@ -196,7 +196,7 @@
             </div>
           </div>
           <div>
-            <h3 class="text-yellow-400 font-black text-3xl mb-1">MVP - أفضل لاعب</h3>
+            <h3 class="text-yellow-400 font-black text-3xl mb-1">أفضل لاعب</h3>
             <p class="text-white text-2xl font-bold">{{ mvpPlayer.name }}</p>
             <div class="flex items-center gap-2 mt-2">
               <span
@@ -228,7 +228,7 @@
             <span class="text-slate-500 font-bold text-sm">#{{ index + 2 }}</span>
             <div class="w-12 h-12 rounded-lg bg-slate-900 border border-slate-700 p-1">
               <img v-if="player.townhallLevel" :src="getTownhallImage(player.townhallLevel)"
-                class="w-full h-full object-contain" alt="TH">
+                class="w-full h-full object-contain" alt="التاون هول">
             </div>
           </div>
           <div class="flex-1 min-w-0">
@@ -259,7 +259,7 @@
     <div class="flex justify-center mb-8">
       <button @click="exportFullWarBreakdownPDF" :disabled="loading"
         class="overflow-hidden rounded-2xl border border-slate-800 shadow-2xl bg-[#0f172a] px-8 py-3 text-white font-bold hover:bg-slate-800 transition-all transform hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
-        Full War Breakdown (Attack | Defense)
+        تفاصيل الحروب كاملة (هجوم | دفاع)
       </button>
     </div>
     <!-- War Breakdown Table (STRICT UI) -->
@@ -305,7 +305,7 @@
                 <span class="text-slate-600 font-mono text-xs w-4">{{ idx + 1 }}</span>
                 <div class="relative w-11 h-11 shrink-0 transition-transform group-hover:scale-105 duration-300">
                   <img v-if="player.townhallLevel" :src="getTownhallImage(player.townhallLevel)"
-                    class="w-full h-full object-contain drop-shadow-lg filter brightness-110" alt="TH">
+                    class="w-full h-full object-contain drop-shadow-lg filter brightness-110" alt="التاون هول">
                   <div v-else
                     class="w-full h-full bg-slate-800 rounded-full flex items-center justify-center text-xs border border-slate-700">
                     ?</div>
@@ -316,7 +316,7 @@
                   </span>
                 </div>
                 <div class="flex flex-col items-center gap-0.5 w-14 shrink-0">
-                  <img :src="player.clanBadge" class="w-6 h-6 rounded-full border border-slate-700 shadow-sm" alt="Clan" />
+                  <img :src="player.clanBadge" class="w-6 h-6 rounded-full border border-slate-700 shadow-sm" alt="شعار الكلان" />
                   <span class="text-[8px] text-slate-400 font-bold text-center truncate w-full" :title="player.clanName">{{ player.clanName }}</span>
                 </div>
                 <div class="flex flex-col gap-0.5">
@@ -359,7 +359,7 @@
                   <div v-if="war.attackedTHs && war.attackedTHs.length" class="flex gap-1 flex-wrap justify-center mt-auto">
                     <span v-for="(th, ti) in war.attackedTHs" :key="ti"
                       class="text-[9px] font-bold bg-indigo-500/10 text-indigo-400 px-1.5 py-0.5 rounded border border-indigo-500/20">
-                      TH{{ th }}
+                      تاون {{ th }}
                     </span>
                   </div>
                 </div>
@@ -379,7 +379,7 @@
                   </span>
                   <span v-if="war.attackerTH"
                     class="text-[9px] font-bold bg-red-500/10 text-red-400 px-1.5 py-0.5 rounded border border-red-500/20 mt-auto">
-                    TH{{ war.attackerTH }}
+                    تاون {{ war.attackerTH }}
                   </span>
                 </div>
               </div>
@@ -460,7 +460,7 @@
                 <span class="text-4xl font-black text-white">1</span>
                 <button @click.stop="deletePlayer(sortedAttack[0].name)"
                   class="absolute -right-2 -top-2 bg-red-500 hover:bg-red-600 text-white p-1 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                  title="Delete Player">
+                  title="حذف اللاعب">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -505,7 +505,7 @@
                 <span class="text-4xl font-black text-white">2</span>
                 <button @click.stop="deletePlayer(sortedAttack[1].name)"
                   class="absolute -right-2 -top-2 bg-red-500 hover:bg-red-600 text-white p-1 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                  title="Delete Player">
+                  title="حذف اللاعب">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -550,7 +550,7 @@
                 <span class="text-4xl font-black text-white">3</span>
                 <button @click.stop="deletePlayer(sortedAttack[2].name)"
                   class="absolute -right-2 -top-2 bg-red-500 hover:bg-red-600 text-white p-1 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                  title="Delete Player">
+                  title="حذف اللاعب">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -640,7 +640,7 @@
             </div>
           </div>
           <button @click.stop="deletePlayer(player.name)"
-            class="text-red-500 hover:text-red-400 p-2 transition-colors self-center" title="Delete Player">
+            class="text-red-500 hover:text-red-400 p-2 transition-colors self-center" title="حذف اللاعب">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
               stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -675,7 +675,7 @@
                 <span class="text-4xl font-black text-white">1</span>
                 <button @click.stop="deletePlayer(sortedDefense[0].name)"
                   class="absolute -right-2 -top-2 bg-red-500 hover:bg-red-600 text-white p-1 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                  title="Delete Player">
+                  title="حذف اللاعب">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -720,7 +720,7 @@
                 <span class="text-4xl font-black text-white">2</span>
                 <button @click.stop="deletePlayer(sortedDefense[1].name)"
                   class="absolute -right-2 -top-2 bg-red-500 hover:bg-red-600 text-white p-1 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                  title="Delete Player">
+                  title="حذف اللاعب">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -765,7 +765,7 @@
                 <span class="text-4xl font-black text-white">3</span>
                 <button @click.stop="deletePlayer(sortedDefense[2].name)"
                   class="absolute -right-2 -top-2 bg-red-500 hover:bg-red-600 text-white p-1 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                  title="Delete Player">
+                  title="حذف اللاعب">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -856,7 +856,7 @@
             </div>
           </div>
           <button @click.stop="deletePlayer(player.name)"
-            class="text-red-500 hover:text-red-400 p-2 transition-colors self-center" title="Delete Player">
+            class="text-red-500 hover:text-red-400 p-2 transition-colors self-center" title="حذف اللاعب">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
               stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -988,7 +988,7 @@
 import { getTownhallImage } from '../utils/townhall';
 import { ref, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
-import axios from 'axios'
+import { fetchGroup, fetchWar, warTagsOf } from '../composables/cwlCache'
 import { topClans } from '../constants/clans'
 import { useClanSummaries } from '../composables/useClanSummaries'
 const clanSummaries = useClanSummaries()
@@ -1041,15 +1041,22 @@ const totalClansToLoad = ref(0)
 const cwlGroupClans = ref([])
 const cwlGroupLoading = ref(false)
 const activePrimaryTag = ref('')
+// League group of the selected primary clan: it already holds every war of all 8 clans,
+// so the other clans are read from it (their own group may be gone once they start a regular war)
+const activeGroup = ref(null)
+const sameTag = (a, b) => String(a).replace('#', '').toLowerCase() === String(b).replace('#', '').toLowerCase()
+const groupHas = (group, tag) => !!group?.clans?.some((c) => sameTag(c.tag, tag))
 // Select primary clan: load its group, then load its stats
 const selectPrimaryClan = async (tag) => {
   activePrimaryTag.value = tag;
   cwlGroupClans.value = [];
+  activeGroup.value = null;
   cwlGroupLoading.value = true;
   try {
-    const res = await axios.get(`/api/clan/${encodeURIComponent(tag)}/cwl`);
+    const group = await fetchGroup(tag);
+    activeGroup.value = group;
     // All clans except the selected primary
-    cwlGroupClans.value = (res.data.clans || []).filter(
+    cwlGroupClans.value = (group.clans || []).filter(
       c => c.tag.replace('#', '').toLowerCase() !== tag.replace('#', '').toLowerCase()
     );
   } catch (e) {
@@ -1077,18 +1084,19 @@ const fetchAllGroupClans = async () => {
   loadedClansCount.value = 0;
   totalClansToLoad.value = clansToLoad.length;
   stats.value = [];
+  error.value = '';
   clanName.value = 'جاري تحميل جميع الكلانات...';
   try {
+    const group = activeGroup.value || await fetchGroup(activePrimaryTag.value || clansToLoad[0].tag);
+    let failed = 0;
     for (const clan of clansToLoad) {
       clanTag.value = clan.tag;
-      await fetchClanData(true); // true means append
+      // append = true; the same group is reused, and wars come from the shared cache
+      if (!(await fetchClanData(true, group))) failed++;
       loadedClansCount.value++;
-      // Delay between requests (e.g., 800ms)
-      if (loadedClansCount.value < totalClansToLoad.value) {
-        await new Promise(resolve => setTimeout(resolve, 800));
-      }
     }
     clanName.value = 'جميع أعضاء المجموعة';
+    if (failed) error.value = `تعذّر تحميل ${failed} من ${clansToLoad.length} كلانات.`;
   } catch (err) {
     console.error('Error in batch loading:', err);
     error.value = 'حدث خطأ أثناء تحميل بعض الكلانات.';
@@ -1100,7 +1108,8 @@ const fetchAllGroupClans = async () => {
 const selectClan = async (tag) => {
   clanTag.value = tag;
   searchTag.value = tag;
-  await fetchClanData();
+  // A clan of the loaded group is read from that group (works even if its own group is gone)
+  await fetchClanData(false, groupHas(activeGroup.value, tag) ? activeGroup.value : null);
 };
 // Selection state for custom PDF export
 const selectedAttackMembers = ref(new Set())
@@ -1838,7 +1847,8 @@ const handleSearch = async () => {
   await fetchClanData();
 };
 // Function to fetch clan data
-const fetchClanData = async (append = false) => {
+// Returns true when the clan's stats were loaded. `group`: reuse an already loaded league group.
+const fetchClanData = async (append = false, group = null) => {
   try {
     if (!append) {
       loading.value = true;
@@ -1846,23 +1856,16 @@ const fetchClanData = async (append = false) => {
       stats.value = [];
       clanName.value = '';
     }
-    const res = await axios.get(`/api/clan/${encodeURIComponent(clanTag.value)}/cwl`);
-    const cwl = res.data;
-    // استخراج جميع warTags غير الصفرية من كل الجولات
-    const warTags = cwl.rounds.flatMap(round =>
-      round.warTags.filter(tag => tag !== '#0')
-    )
-    const uniqueWarTags = [...new Set(warTags)]
-    // جلب بيانات كل حرب بشكل متوازي
+    const cwl = group || await fetchGroup(clanTag.value);
+    // جلب بيانات كل حرب بشكل متوازي (من الكاش لو اتجابت قبل كده؛ الحرب اللي تفشل بتتساب)
     const warDataArray = await Promise.all(
-      uniqueWarTags.map(async (warTag) => {
-        const warRes = await axios.get(`/api/cwl/war/${encodeURIComponent(warTag)}`)
-        return { tag: warTag, data: warRes.data }
-      })
+      warTagsOf(cwl).map((warTag) =>
+        fetchWar(warTag).then((data) => ({ tag: warTag, data })).catch(() => ({ tag: warTag, data: null }))
+      )
     )
     const warData = {}
     warDataArray.forEach(({ tag, data }) => {
-      warData[tag] = data
+      if (data) warData[tag] = data
     })
     // تجميع كل اللاعبين من كل الحروب بالاعتماد على التاج لتجنب تكرار الأسماء
     const allPlayersMap = new Map()
@@ -1884,7 +1887,7 @@ const fetchClanData = async (append = false) => {
     )
     if (!exampleWarTag) {
       console.warn('Clan not found in any war')
-      return
+      return false
     }
     if (!append) {
       clanName.value = warData[exampleWarTag].clan.name
@@ -1979,9 +1982,14 @@ const fetchClanData = async (append = false) => {
     } else {
       stats.value = newStats
     }
+    return true;
   } catch (err) {
     console.error('Error loading CWL data:', err);
-    error.value = 'حدث خطأ أثناء تحميل البيانات. تأكد من صحة تاج الكلان.';
+    // In batch mode the caller reports one summary instead
+    if (!append) error.value = err.response?.status === 404
+      ? 'هذا الكلان ليس في الدوري حاليًا، أو بدأ حربًا عادية بعد انتهاء الدوري.'
+      : 'حدث خطأ أثناء تحميل البيانات. تأكد من صحة تاج الكلان.';
+    return false;
   } finally {
     loading.value = false;
   }

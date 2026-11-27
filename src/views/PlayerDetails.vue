@@ -1,10 +1,10 @@
 <template>
   <div v-if="loading" class="p-6 text-center bg-gray-50 min-h-screen flex flex-col justify-center items-center">
     <div class="animate-spin w-10 h-10 border-4 border-[#DC2626] border-t-transparent rounded-full mx-auto"></div>
-    <p class="mt-4 text-[#0F172A]/60">Loading player data...</p>
+    <p class="mt-4 text-[#0F172A]/60">جارٍ تحميل بيانات اللاعب...</p>
   </div>
   <div v-else-if="error" class="text-[#DC2626] p-6 text-center">
-    ❌ Failed to load player data. Please check the tag and try again.
+    ❌ تعذّر تحميل بيانات اللاعب. تأكد من التاج وحاول مرة أخرى.
   </div>
   <div v-else class="p-4 space-y-8 bg-gray-50">
     <!-- Player Header -->
@@ -19,7 +19,7 @@
         <div class="min-w-0 flex-1 space-y-3 text-center md:text-start">
           <h1 class="break-words text-2xl font-extrabold md:text-3xl">{{ player?.name }}</h1>
           <div class="flex flex-wrap items-center justify-center gap-2 md:justify-start">
-            <button type="button" title="Copy tag" @click="copyTag"
+            <button type="button" title="نسخ التاج" @click="copyTag"
               class="inline-flex items-center gap-1.5 rounded-lg border border-[#f1f1f4] bg-[#f9f9f9] px-2.5 py-1 font-mono text-sm font-semibold text-[#DC2626] transition-colors hover:border-[#DC2626]/30">
               {{ player?.tag }}
               <svg v-if="!tagCopied" class="h-3.5 w-3.5 text-[#99a1b7]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -29,8 +29,8 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
               </svg>
             </button>
-            <span class="rounded-lg bg-[#f9f9f9] px-2.5 py-1 text-sm font-medium text-[#78829d]">Level {{ player?.expLevel }}</span>
-            <span class="rounded-lg bg-[#f9f9f9] px-2.5 py-1 text-sm font-medium text-[#78829d]">TH {{ player?.townHallLevel }}</span>
+            <span class="rounded-lg bg-[#f9f9f9] px-2.5 py-1 text-sm font-medium text-[#78829d]">مستوى {{ player?.expLevel }}</span>
+            <span class="rounded-lg bg-[#f9f9f9] px-2.5 py-1 text-sm font-medium text-[#78829d]">تاون {{ player?.townHallLevel }}</span>
             <span v-if="player?.role" class="rounded-lg bg-[#f9f9f9] px-2.5 py-1 text-sm font-medium text-[#78829d]">{{ roleLabel }}</span>
             <router-link v-if="player?.clan" :to="{ name: 'Clan', query: { tag: player.clan.tag.replace('#', '') } }"
               class="inline-flex items-center gap-1.5 rounded-lg bg-[#f9f9f9] px-2.5 py-1 text-sm font-semibold text-[#4b5675] transition-colors hover:text-[#DC2626]">
@@ -45,7 +45,7 @@
           class="flex shrink-0 items-center gap-3 self-center rounded-xl border border-[#f1f1f4] bg-[#f9f9f9] px-4 py-3 md:self-auto">
           <img :src="player.leagueTier.iconUrls.small" alt="" class="h-12 w-12 object-contain" />
           <div>
-            <p class="text-xs font-medium text-[#99a1b7]">League</p>
+            <p class="text-xs font-medium text-[#99a1b7]">الدوري</p>
             <p class="text-sm font-bold">{{ player.leagueTier.name }}</p>
           </div>
         </div>
@@ -84,7 +84,7 @@
           <!-- Hero Level Badge -->
           <span
             class="absolute top-3 left-3 bg-[#DC2626] text-white text-sm font-bold px-3 py-1 rounded-full shadow-md">
-            Lvl {{ hero.level }} / {{ hero.maxLevel }}
+            مستوى {{ hero.level }} / {{ hero.maxLevel }}
           </span>
           <!-- Hero Image -->
           <img :src="heroesData[hero.name] || 'https://via.placeholder.com/128/cccccc/999999?text=?'" :alt="hero.name"
@@ -116,7 +116,7 @@
               <div
                 class="absolute inset-0 bg-black bg-opacity-60 text-white text-[10px] font-bold flex flex-col items-center justify-center text-center rounded opacity-0 group-hover:opacity-100 transition-all duration-300">
                 <span>{{ eq.name }}</span>
-                <span class="text-[9px] opacity-80">Lvl {{ eq.level }} / {{ eq.maxLevel }}</span>
+                <span class="text-[9px] opacity-80">مستوى {{ eq.level }} / {{ eq.maxLevel }}</span>
                 <span class="text-[8px] opacity-60">{{ eq.village === 'home' ? 'Home' : 'Builder Base' }}</span>
               </div>
             </div>
@@ -169,7 +169,7 @@
           <div v-for="unit in section.items" :key="unit.name"
             class="group relative bg-gray-50 border border-gray-200 rounded-xl p-2 shadow-sm hover:shadow-md hover:border-[#DC2626]/40 transition-all duration-300 transform hover:-translate-y-1 hover:scale-105">
             <div v-if="unit.active" class="absolute -top-1 -right-1 z-10">
-              <span class="bg-[#DC2626] text-white text-[8px] font-black px-1 py-0.5 rounded-full shadow-md animate-pulse">ACTIVE</span>
+              <span class="bg-[#DC2626] text-white text-[8px] font-black px-1 py-0.5 rounded-full shadow-md animate-pulse">مُفعّل</span>
             </div>
             <div class="absolute top-1 left-1 z-10">
               <span class="text-[9px] font-bold px-1.5 py-0.5 rounded shadow-sm"
@@ -199,7 +199,7 @@
       <div class="flex flex-col md:flex-row items-center gap-6">
         <!-- Clan Badge -->
         <div class="relative">
-          <img :src="player?.clan.badgeUrls.large" alt="Clan Badge"
+          <img :src="player?.clan.badgeUrls.large" alt="شعار الكلان"
             class="w-28 h-28 object-contain hover:scale-110 transition-transform duration-300" />
         </div>
         <!-- Clan Info -->
@@ -212,7 +212,7 @@
             {{ player?.clan.tag }}</p>
           <div>
             <span class="bg-[#DC2626] px-6 py-2 rounded-xl text-white font-black text-lg shadow-sm">
-              LEVEL {{ player?.clan.clanLevel }}
+              مستوى {{ player?.clan.clanLevel }}
             </span>
           </div>
         </div>
@@ -224,22 +224,22 @@
       <div class="bg-white p-6 rounded-3xl shadow-md border border-gray-200 group hover:border-[#DC2626]/30 transition">
         <h2
           class="text-2xl font-black mb-6 text-center text-[#0F172A] uppercase tracking-widest border-b border-gray-100 pb-3">
-          🏡 <span class="text-[#DC2626]">Home Base</span>
+          🏡 <span class="text-[#DC2626]">القرية الرئيسية</span>
         </h2>
         <div class="space-y-4">
           <!-- Town Hall -->
           <div class="bg-gray-50 rounded-xl p-4 border border-gray-200">
-            <p class="text-gray-500 text-sm mb-1">Town Hall</p>
+            <p class="text-gray-500 text-sm mb-1">التاون هول</p>
             <div class="flex items-center justify-between">
-              <span class="text-[#0F172A] font-black text-2xl">Level {{ player?.townHallLevel }}</span>
-              <span class="text-[#DC2626] text-sm font-bold">⚙️ Weapon: {{ player?.townHallWeaponLevel }}</span>
+              <span class="text-[#0F172A] font-black text-2xl">مستوى {{ player?.townHallLevel }}</span>
+              <span class="text-[#DC2626] text-sm font-bold">⚙️ السلاح: {{ player?.townHallWeaponLevel }}</span>
             </div>
           </div>
           <!-- League -->
           <div v-if="player?.league" class="bg-gray-50 rounded-xl p-4 border border-gray-200 flex items-center gap-4">
-            <img :src="player?.league.iconUrls?.medium" alt="League" class="w-16 h-16 drop-shadow-lg" />
+            <img :src="player?.league.iconUrls?.medium" alt="الدوري" class="w-16 h-16 drop-shadow-lg" />
             <div class="flex-1">
-              <p class="text-gray-500 text-sm">League</p>
+              <p class="text-gray-500 text-sm">الدوري</p>
               <p class="text-[#0F172A] font-bold text-lg">{{ player?.league.name }}</p>
             </div>
           </div>
@@ -249,25 +249,25 @@
       <div class="bg-white p-6 rounded-3xl shadow-md border border-gray-200 group hover:border-[#DC2626]/30 transition">
         <h2
           class="text-2xl font-black mb-6 text-center text-[#0F172A] uppercase tracking-widest border-b border-gray-100 pb-3">
-          🛠️ <span class="text-[#DC2626]">Builder Base</span>
+          🛠️ <span class="text-[#DC2626]">قرية البنّاء</span>
         </h2>
         <div class="space-y-4">
           <!-- Builder Hall -->
           <div class="bg-gray-50 rounded-xl p-4 border border-gray-200">
-            <p class="text-gray-500 text-sm mb-1">Builder Hall</p>
-            <span class="text-[#0F172A] font-black text-2xl">Level {{ player?.builderHallLevel }}</span>
+            <p class="text-gray-500 text-sm mb-1">قاعة البنّاء</p>
+            <span class="text-[#0F172A] font-black text-2xl">مستوى {{ player?.builderHallLevel }}</span>
           </div>
           <!-- Trophies -->
           <div class="bg-gray-50 rounded-xl p-4 border border-gray-200">
-            <p class="text-gray-500 text-sm mb-2">Trophies</p>
+            <p class="text-gray-500 text-sm mb-2">الكؤوس</p>
             <div class="flex items-center justify-between">
               <span class="text-[#0F172A] font-bold text-xl">🏆 {{ player?.builderBaseTrophies }}</span>
-              <span class="text-[#DC2626] text-sm font-bold">Best: {{ player?.bestBuilderBaseTrophies }}</span>
+              <span class="text-[#DC2626] text-sm font-bold">الأفضل: {{ player?.bestBuilderBaseTrophies }}</span>
             </div>
           </div>
           <!-- League -->
           <div v-if="player?.builderBaseLeague" class="bg-gray-50 rounded-xl p-4 border border-gray-200">
-            <p class="text-gray-500 text-sm mb-1">League</p>
+            <p class="text-gray-500 text-sm mb-1">الدوري</p>
             <p class="text-[#0F172A] font-bold">{{ player?.builderBaseLeague.name }}</p>
           </div>
         </div>
@@ -278,31 +278,31 @@
       class="bg-white p-6 rounded-3xl shadow-md border border-gray-200 border-l-4 border-l-[#DC2626] group hover:shadow-lg transition">
       <h2
         class="text-2xl font-black mb-6 text-center text-[#0F172A] uppercase tracking-widest border-b border-gray-100 pb-3">
-        👑 <span class="text-[#DC2626]">Legend Statistics</span>
+        👑 <span class="text-[#DC2626]">إحصائيات الأساطير</span>
       </h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <!-- Current Trophies -->
         <div class="bg-gray-50 rounded-xl p-5 border border-gray-200 text-center">
-          <p class="text-gray-500 text-sm mb-2">Current</p>
+          <p class="text-gray-500 text-sm mb-2">الحالي</p>
           <p class="text-[#0F172A] font-black text-3xl">{{ player?.legendStatistics.legendTrophies }}</p>
-          <p class="text-[#DC2626] text-xs mt-1 font-semibold">Trophies</p>
+          <p class="text-[#DC2626] text-xs mt-1 font-semibold">الكؤوس</p>
         </div>
         <!-- Best Season -->
         <div v-if="player?.legendStatistics.bestSeason"
           class="bg-gray-50 rounded-xl p-5 border border-gray-200 text-center">
-          <p class="text-gray-500 text-sm mb-2">Best Season</p>
-          <p class="text-[#0F172A] font-black text-2xl">Rank #{{ player?.legendStatistics.bestSeason.rank }}</p>
+          <p class="text-gray-500 text-sm mb-2">أفضل موسم</p>
+          <p class="text-[#0F172A] font-black text-2xl">المركز #{{ player?.legendStatistics.bestSeason.rank }}</p>
           <p class="text-[#DC2626] text-xs mt-1 font-semibold">{{ player?.legendStatistics.bestSeason.trophies }}
-            Trophies</p>
+            كأس</p>
         </div>
         <!-- Best Builder -->
         <div v-if="player?.legendStatistics.bestBuilderBaseSeason"
           class="bg-gray-50 rounded-xl p-5 border border-gray-200 text-center">
-          <p class="text-gray-500 text-sm mb-2">Best Builder</p>
-          <p class="text-[#0F172A] font-black text-2xl">Rank #{{ player?.legendStatistics.bestBuilderBaseSeason.rank }}
+          <p class="text-gray-500 text-sm mb-2">أفضل موسم بنّاء</p>
+          <p class="text-[#0F172A] font-black text-2xl">المركز #{{ player?.legendStatistics.bestBuilderBaseSeason.rank }}
           </p>
           <p class="text-[#DC2626] text-xs mt-1 font-semibold">{{ player?.legendStatistics.bestBuilderBaseSeason.trophies
-          }} Trophies</p>
+          }} كأس</p>
         </div>
       </div>
     </div>
@@ -312,27 +312,27 @@
       <div class="bg-white p-6 rounded-3xl shadow-md border border-gray-200 group hover:border-[#DC2626]/30 transition">
         <h2
           class="text-2xl font-black mb-6 text-center text-[#0F172A] uppercase tracking-widest border-b border-gray-100 pb-3">
-          👤 <span class="text-[#DC2626]">Profile</span>
+          👤 <span class="text-[#DC2626]">الملف الشخصي</span>
         </h2>
         <div class="space-y-3">
           <div class="bg-gray-50 rounded-xl p-4 border border-gray-200 flex justify-between items-center">
-            <span class="text-gray-500">Role</span>
-            <span class="text-[#0F172A] font-bold capitalize">{{ player?.role }}</span>
+            <span class="text-gray-500">الرتبة</span>
+            <span class="text-[#0F172A] font-bold">{{ roleLabel }}</span>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 border border-gray-200 flex justify-between items-center">
-            <span class="text-gray-500">War Preference</span>
-            <span class="text-[#0F172A] font-bold">{{ player?.warPreference === 'in' ? '⚔️ Fights' : '🛡️ Skips'
+            <span class="text-gray-500">المشاركة في الحروب</span>
+            <span class="text-[#0F172A] font-bold">{{ player?.warPreference === 'in' ? '⚔️ مشارك' : '🛡️ غير مشارك'
             }}</span>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 border border-gray-200">
-            <p class="text-gray-500 text-sm mb-2">Donations</p>
+            <p class="text-gray-500 text-sm mb-2">التبرعات</p>
             <div class="flex justify-between items-center">
               <span class="text-[#0F172A] font-bold text-lg">↑ {{ player?.donations }}</span>
               <span class="text-[#DC2626] font-bold text-lg">↓ {{ player?.donationsReceived }}</span>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 border border-gray-200 flex justify-between items-center">
-            <span class="text-gray-500">Clan Capital</span>
+            <span class="text-gray-500">عاصمة الكلان</span>
             <span class="text-[#DC2626] font-bold text-lg">{{ formatNumber(player?.clanCapitalContributions) }}</span>
           </div>
         </div>
@@ -341,15 +341,15 @@
       <div class="bg-white p-6 rounded-3xl shadow-md border border-gray-200 group hover:border-[#DC2626]/30 transition">
         <h2
           class="text-2xl font-black mb-6 text-center text-[#0F172A] uppercase tracking-widest border-b border-gray-100 pb-3">
-          🏆 <span class="text-[#DC2626]">Achievements</span>
+          🏆 <span class="text-[#DC2626]">الإنجازات</span>
         </h2>
         <div class="space-y-4">
           <div class="bg-gray-50 rounded-xl p-6 border border-gray-200 text-center">
-            <p class="text-gray-500 text-sm mb-2">Total Achievements</p>
+            <p class="text-gray-500 text-sm mb-2">عدد الإنجازات</p>
             <p class="text-[#0F172A] font-black text-5xl">{{ player?.achievements?.length }}</p>
           </div>
           <div class="bg-gray-50 rounded-xl p-6 border border-gray-200 text-center">
-            <p class="text-gray-500 text-sm mb-2">Stars Earned</p>
+            <p class="text-gray-500 text-sm mb-2">النجوم المكتسبة</p>
             <p class="text-[#DC2626] font-black text-5xl">⭐ {{player?.achievements?.reduce((sum, a) => sum + a.stars, 0)
             }}</p>
           </div>
@@ -360,7 +360,7 @@
   <div v-if="player?.labels && player?.labels.length > 0"
     class="bg-white p-6 rounded-3xl shadow-md border border-gray-200">
     <h2 class="text-2xl font-black mb-6 text-center text-[#0F172A] border-b border-gray-100 pb-3">
-      🏷️ <span class="text-[#DC2626]">Labels</span>
+      🏷️ <span class="text-[#DC2626]">الشارات</span>
     </h2>
     <div class="flex flex-wrap justify-center gap-3">
       <div v-for="label in player?.labels" :key="label.id"
@@ -374,7 +374,7 @@
   <!-- Player House -->
   <div v-if="player?.playerHouse" class="bg-white p-6 rounded-3xl shadow-md border border-gray-200">
     <h2 class="text-2xl font-black mb-6 text-center text-[#0F172A] border-b border-gray-100 pb-3">
-      🏠 <span class="text-[#DC2626]">Player House</span>
+      🏠 <span class="text-[#DC2626]">بيت اللاعب</span>
     </h2>
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
       <div v-for="elem in player?.playerHouse.elements" :key="elem.type"
@@ -411,15 +411,15 @@ const player = ref(null)
 const loading = ref(true)
 const error = ref(false)
 // Header: role label, stats row, copy tag
-const ROLE_LABELS = { leader: 'Leader', coLeader: 'Co-Leader', admin: 'Elder', member: 'Member' }
+const ROLE_LABELS = { leader: 'القائد', coLeader: 'قائد مساعد', admin: 'نائب', member: 'عضو' }
 const roleLabel = computed(() => ROLE_LABELS[player.value?.role] ?? player.value?.role)
 const headerStats = computed(() => [
-  { label: 'Trophies', value: player.value?.trophies ?? 0 },
-  { label: 'Best Trophies', value: player.value?.bestTrophies ?? 0 },
-  { label: 'War Stars', value: player.value?.warStars ?? 0 },
-  { label: 'Attack Wins', value: player.value?.attackWins ?? 0 },
-  { label: 'Donations', value: player.value?.donations ?? 0 },
-  { label: 'Received', value: player.value?.donationsReceived ?? 0 },
+  { label: 'الكؤوس', value: player.value?.trophies ?? 0 },
+  { label: 'أعلى كؤوس', value: player.value?.bestTrophies ?? 0 },
+  { label: 'نجوم الحروب', value: player.value?.warStars ?? 0 },
+  { label: 'هجمات ناجحة', value: player.value?.attackWins ?? 0 },
+  { label: 'التبرعات', value: player.value?.donations ?? 0 },
+  { label: 'المستلم', value: player.value?.donationsReceived ?? 0 },
 ])
 // ---- Troops / spells / pets sections ----
 // Super troops have no own upgrades: the API reports level 1, the real strength follows the base troop
@@ -449,10 +449,10 @@ const unitSections = computed(() => {
   const homeTroops = troops.filter((t) => t.village === 'home' && !isSuperTroop(t.name) && !isSiegeMachine(t.name) && !isHeroPet(t.name))
 
   const sections = [
-    { key: 'home', icon: '⚔️', title: 'Home Village Troops', items: homeTroops.map((t) => toUnit(t, troopImage(t.name))) },
-    { key: 'spells', icon: '🔮', title: 'Spells', items: spells.filter((s) => s.village === 'home').map((s) => toUnit(s, spellImage(s.name))) },
+    { key: 'home', icon: '⚔️', title: 'قوات القرية الرئيسية', items: homeTroops.map((t) => toUnit(t, troopImage(t.name))) },
+    { key: 'spells', icon: '🔮', title: 'التعويذات', items: spells.filter((s) => s.village === 'home').map((s) => toUnit(s, spellImage(s.name))) },
     {
-      key: 'super', icon: '⭐', title: 'Super Troops',
+      key: 'super', icon: '⭐', title: 'القوات الخارقة',
       items: troops.filter((t) => isSuperTroop(t.name)).map((t) => {
         const base = byName[SUPER_BASE[t.name]]
         return {
@@ -466,10 +466,10 @@ const unitSections = computed(() => {
         }
       }),
     },
-    { key: 'siege', icon: '🏗️', title: 'Siege Machines', items: troops.filter((t) => isSiegeMachine(t.name)).map((t) => toUnit(t, troopImage(t.name))) },
-    { key: 'pets', icon: '🐾', title: 'Hero Pets', items: troops.filter((t) => isHeroPet(t.name)).map((t) => toUnit(t, troopImage(t.name))) },
-    { key: 'builder', icon: '🛠️', title: 'Builder Base Troops', items: troops.filter((t) => t.village === 'builderBase').map((t) => toUnit(t, troopImage(t.name))) },
-    { key: 'builderSpells', icon: '🔮', title: 'Builder Base Spells', items: spells.filter((s) => s.village === 'builderBase').map((s) => toUnit(s, spellImage(s.name))) },
+    { key: 'siege', icon: '🏗️', title: 'آلات الحصار', items: troops.filter((t) => isSiegeMachine(t.name)).map((t) => toUnit(t, troopImage(t.name))) },
+    { key: 'pets', icon: '🐾', title: 'حيوانات الأبطال', items: troops.filter((t) => isHeroPet(t.name)).map((t) => toUnit(t, troopImage(t.name))) },
+    { key: 'builder', icon: '🛠️', title: 'قوات قرية البنّاء', items: troops.filter((t) => t.village === 'builderBase').map((t) => toUnit(t, troopImage(t.name))) },
+    { key: 'builderSpells', icon: '🔮', title: 'تعويذات قرية البنّاء', items: spells.filter((s) => s.village === 'builderBase').map((s) => toUnit(s, spellImage(s.name))) },
   ]
   return sections
     .filter((s) => s.items.length)

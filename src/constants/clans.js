@@ -56,6 +56,9 @@ export const topClans = [
   },
   // { name: "EGY", tag: "#2LGV2CLQ2" },
 ];
-
 // Clans that take part in the CWL Manage distribution, in the same order
 export const cwlClans = topClans.filter((c) => c.cwl);
+
+// In-game link that opens the clan profile in Clash of Clans
+export const clanLink = (tag) =>
+  `https://link.clashofclans.com/ar?action=OpenClanProfile&tag=${String(tag).replace(/^#/, '')}`;

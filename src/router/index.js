@@ -13,7 +13,7 @@ const routes = [
   },
   {
     path: '/ClanCWL',
-    name: 'ClanCWL', meta: { title: 'CWL League' },
+    name: 'ClanCWL', meta: { title: 'دوري حروب الكلانات' },
     component: () => import('../views/ClanCWL.vue'),
   },
   {
@@ -28,7 +28,7 @@ const routes = [
   },
   {
     path: "/all-clans",
-    name: "AllClans", meta: { title: 'CWL Manage' },
+    name: "AllClans", meta: { title: 'إدارة الدوري' },
     component: () => import("../views/AllClans.vue"),
   },
   {
@@ -36,6 +36,11 @@ const routes = [
     name: "ClanWarLog", meta: { title: 'سجل الحروب' },
     component: () => import("../views/ClanWarLog.vue"),
     props: true
+  },
+  {
+    path: "/bases",
+    name: "BaseSites", meta: { title: 'تصاميم القواعد' },
+    component: () => import("../views/BaseSites.vue"),
   },
   {
     // Private page: only opens with the secret key in the link (see the view)

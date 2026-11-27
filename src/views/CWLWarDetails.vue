@@ -26,13 +26,13 @@
           <div class="text-center">
             <h1 class="text-3xl md:text-4xl font-black text-white mb-3"
               style="text-shadow: 3px 3px 6px rgba(0,0,0,0.8)">
-              🛡️ {{ war.clan.name }} <span class="text-yellow-200">VS</span> {{ war.opponent.name }} ⚔️
+              🛡️ {{ war.clan.name }} <span class="text-yellow-200">ضد</span> {{ war.opponent.name }} ⚔️
             </h1>
             <div class="flex flex-wrap justify-center gap-4 text-white text-sm md:text-base">
               <span class="bg-black bg-opacity-30 px-4 py-2 rounded-full">📅 {{ formatTime(war.startTime) }}</span>
               <span class="bg-black bg-opacity-30 px-4 py-2 rounded-full">🔚 {{ formatTime(war.endTime) }}</span>
               <span class="bg-black bg-opacity-30 px-4 py-2 rounded-full font-bold">
-                🔁 {{ war.state === 'warEnded' ? 'انتهت الحرب' : war.state }}
+                🔁 {{ warStateLabel(war.state) }}
               </span>
             </div>
           </div>
@@ -44,10 +44,10 @@
             class="bg-gradient-to-br from-blue-600 to-blue-800 rounded-2xl p-6 shadow-2xl border-4 border-blue-400 transform hover:scale-105 transition-all">
             <div class="flex items-center gap-4 mb-4">
               <div class="relative">
-                <img :src="war.clan.badgeUrls.large" alt="Clan Badge"
+                <img :src="war.clan.badgeUrls.large" alt="شعار الكلان"
                   class="w-20 h-20 rounded-full border-4 border-yellow-400 shadow-xl" />
                 <span
-                  class="absolute -bottom-2 -right-2 bg-blue-600 text-white text-xs font-bold px-2 py-1 rounded-full border-2 border-white">Lv.{{
+                  class="absolute -bottom-2 -right-2 bg-blue-600 text-white text-xs font-bold px-2 py-1 rounded-full border-2 border-white">مستوى {{
                     war.clan.clanLevel }}</span>
               </div>
               <div>
@@ -75,10 +75,10 @@
             class="bg-gradient-to-br from-red-600 to-red-800 rounded-2xl p-6 shadow-2xl border-4 border-red-400 transform hover:scale-105 transition-all">
             <div class="flex items-center gap-4 mb-4">
               <div class="relative">
-                <img :src="war.opponent.badgeUrls.large" alt="Opponent Badge"
+                <img :src="war.opponent.badgeUrls.large" alt="شعار الخصم"
                   class="w-20 h-20 rounded-full border-4 border-yellow-400 shadow-xl" />
                 <span
-                  class="absolute -bottom-2 -right-2 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-full border-2 border-white">Lv.{{
+                  class="absolute -bottom-2 -right-2 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-full border-2 border-white">مستوى {{
                     war.opponent.clanLevel }}</span>
               </div>
               <div>
@@ -219,7 +219,7 @@
 
         <div
           class="bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 rounded-2xl p-6 shadow-2xl border-4 border-yellow-500">
-          <h3 class="text-2xl font-black text-yellow-400 mb-6 text-center">🏰 ({{ war.teamSize }} vs {{ war.teamSize }})
+          <h3 class="text-2xl font-black text-yellow-400 mb-6 text-center">🏰 ({{ war.teamSize }} ضد {{ war.teamSize }})
           </h3>
 
           <!-- Clan Lineup -->
@@ -344,14 +344,13 @@
               <!-- Center VS -->
               <div class="flex flex-col items-center justify-center px-1 md:px-4 z-10 -mt-2">
                 <span
-                  class="text-[#fbbf24] font-black text-xl md:text-3xl drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] italic tracking-widest font-[ClashFont]">VS</span>
+                  class="text-[#fbbf24] font-black text-xl md:text-3xl drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] italic tracking-widest font-[ClashFont]">ضد</span>
                 <div class="text-center mt-1 bg-black/40 px-2 py-0.5 rounded border border-white/5 backdrop-blur-sm">
                   <div class="text-white font-bold text-xs md:text-sm whitespace-nowrap text-shadow" dir="ltr">{{
                     timeLeft }}
                   </div>
                 </div>
-                <span class="text-[#9ca3af] text-[8px] md:text-[10px] font-bold mt-0.5 uppercase tracking-wide">Battle
-                  Day</span>
+                <span class="text-[#9ca3af] text-[8px] md:text-[10px] font-bold mt-0.5 uppercase tracking-wide">يوم القتال</span>
               </div>
 
               <!-- Right Team (Opponent) -->
@@ -420,7 +419,7 @@
               <!-- Scrolling Background Layer -->
               <div class="absolute top-0 left-0 right-0 min-h-full z-0 flex flex-col pointer-events-none">
                 <!-- Top Section -->
-                <img src="../assets/img/map-bg.png" class="w-full object-cover shrink-0 relative z-10" alt="Map Start">
+                <img src="../assets/img/map-bg.png" class="w-full object-cover shrink-0 relative z-10" alt="بداية الخريطة">
                 <!-- Middle/End Section (Repeating or Stretched) -->
                 <div class="w-full flex-grow vgo bg-contain bg-repeat -mt-1 relative z-0">
                 </div>
@@ -586,9 +585,11 @@
 import { getTownhallImage } from '../utils/townhall';
 import { ref, onMounted, computed, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
-import axios from 'axios'
+import { fetchWar } from '../composables/cwlCache'
 
 const route = useRoute()
+const WAR_STATES = { preparation: 'يوم التحضير', inWar: 'الحرب جارية', warEnded: 'انتهت الحرب', notInWar: 'لا توجد حرب' }
+const warStateLabel = (state) => WAR_STATES[state] || state
 const war = ref(null)
 const loading = ref(true)
 const error = ref(false)
@@ -597,8 +598,9 @@ const clanTag = ref('')
 
 onMounted(async () => {
   try {
-    const { data } = await axios.get(`/api/cwl/war/${encodeURIComponent(route.params.warTag)}`)
-    war.value = data
+    // Shared CWL cache: a war opened from the league page is usually already loaded
+    const data = await fetchWar(route.params.warTag)
+    war.value = structuredClone(data) // sorted below; keep the cached copy untouched
 
     // ترتيب الأعضاء حسب mapPosition
     if (war.value.clan?.members) {

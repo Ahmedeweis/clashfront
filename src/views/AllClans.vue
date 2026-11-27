@@ -4,7 +4,7 @@
       <!-- العنوان + التصدير -->
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 class="text-2xl font-extrabold">CWL Manage</h1>
+          <h1 class="text-2xl font-extrabold">إدارة الدوري</h1>
           <p class="mt-1 text-sm text-[#78829d]">وزّع اللاعبين على الكلانات وصدّر القوائم</p>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -88,7 +88,7 @@
             <div v-for="stat in townhallStats" :key="stat.level" class="panel flex items-center gap-2 px-3 py-2">
               <img :src="getTownhallImage(stat.level)" :alt="`TH${stat.level}`" class="h-10 w-10 object-contain" />
               <div class="leading-tight">
-                <p class="text-[11px] font-semibold text-[#99a1b7]">TH{{ stat.level }}</p>
+                <p class="text-[11px] font-semibold text-[#99a1b7]">تاون {{ stat.level }}</p>
                 <p class="text-base font-extrabold">{{ stat.count }}</p>
               </div>
             </div>
@@ -118,7 +118,7 @@
         <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
           <h2 class="text-xl font-extrabold">🆔 معرفات اللاعبين</h2>
           <button @click="downloadPlayerIDsPDF" class="btn-light">
-            <img src="/pdf.svg" alt="" class="h-5 w-5" /> تحميل IDs كـ PDF
+            <img src="/pdf.svg" alt="" class="h-5 w-5" /> تحميل تاجات اللاعبين PDF
           </button>
         </div>
         <div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">

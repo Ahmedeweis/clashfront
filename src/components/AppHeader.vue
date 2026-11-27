@@ -53,7 +53,7 @@
         type="button"
         class="rounded-lg p-2 text-slate-600 transition-colors hover:bg-gray-100 hover:text-[#0F172A] md:hidden"
         :aria-expanded="menuOpen"
-        aria-label="Toggle menu"
+        aria-label="فتح القائمة"
         @click="menuOpen = !menuOpen"
       >
         <svg v-if="!menuOpen" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -140,11 +140,18 @@ const IconSwords = icon([
 const IconShield = icon([
   h('path', { d: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' })
 ])
+const IconLayout = icon([
+  h('rect', { x: '3', y: '3', width: '7', height: '7', rx: '1' }),
+  h('rect', { x: '14', y: '3', width: '7', height: '7', rx: '1' }),
+  h('rect', { x: '3', y: '14', width: '7', height: '7', rx: '1' }),
+  h('rect', { x: '14', y: '14', width: '7', height: '7', rx: '1' })
+])
 // `match`: route prefixes that should also highlight the link (detail pages)
 const links = [
-  { to: '/clan', label: 'Clan', icon: IconClan, match: ['/clan', '/player'] },
-  { to: '/ClanCWL', label: 'CWL League', icon: IconSwords, match: ['/ClanCWL', '/cwl'] },
-  { to: '/all-clans', label: 'CWL Manage', icon: IconShield, match: ['/all-clans'] },
+  { to: '/clan', label: 'الكلان', icon: IconClan, match: ['/clan', '/player'] },
+  { to: '/ClanCWL', label: 'الدوري', icon: IconSwords, match: ['/ClanCWL', '/cwl'] },
+  { to: '/all-clans', label: 'إدارة الدوري', icon: IconShield, match: ['/all-clans'] },
+  { to: '/bases', label: 'تصاميم القواعد', icon: IconLayout, match: ['/bases'] },
 ]
 
 const isActive = (link) => link.match.some((p) => route.path === p || route.path.startsWith(`${p}/`))

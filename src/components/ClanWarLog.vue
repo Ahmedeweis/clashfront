@@ -47,7 +47,7 @@
                             <span class="text-sm font-black text-[#b79b74]">-</span>
                             <span class="stars">{{ war.opponent?.stars ?? 0 }} ⭐</span>
                         </div>
-                        <span class="mt-1 text-xs font-black text-[#b79b74]">VS</span>
+                        <span class="mt-1 text-xs font-black text-[#b79b74]">ضد</span>
                     </div>
 
                     <!-- Opponent -->
@@ -135,7 +135,7 @@ const RESULT_STYLES = {
     lose: { card: 'is-lose', badge: 'badge-lose', label: 'خسارة' },
     tie: { card: 'is-tie', badge: 'badge-tie', label: 'تعادل' },
 };
-const resultStyle = (result) => RESULT_STYLES[result] || { card: 'is-tie', badge: 'badge-tie', label: 'CWL' };
+const resultStyle = (result) => RESULT_STYLES[result] || { card: 'is-tie', badge: 'badge-tie', label: 'دوري' };
 </script>
 
 <style scoped>

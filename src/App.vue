@@ -3,9 +3,11 @@
   <div>
     <router-view />
   </div>
+  <AppToast />
 </template>
 <script setup>
 import AppHeader from './components/AppHeader.vue'
+import AppToast from './components/AppToast.vue'
 </script>
 <style scoped>
 .logo {

@@ -6,7 +6,7 @@
         <h1 class="text-4xl md:text-5xl font-black text-yellow-400 mb-2 drop-shadow-lg" style="text-shadow: 3px 3px 6px rgba(0,0,0,0.8)">
           ⚔️ دوري حروب العشائر ⚔️
         </h1>
-        <p class="text-white text-lg opacity-90">Clan War League</p>
+        <p class="text-white text-lg opacity-90">دوري حروب الكلانات</p>
       </div>
 
       <!-- Quick Select Clans -->
@@ -31,7 +31,7 @@
           @click="selectClan(clan.tag)"
           class="bg-gradient-to-br from-orange-600 to-red-700 rounded-xl p-5 border-4 border-orange-400 shadow-xl hover:shadow-2xl transition-all flex items-center gap-3 transform hover:scale-105 group"
         >
-          <img :src="clan.badgeUrls?.medium || clan.badgeUrls?.small" alt="Badge" class="w-10 h-10 drop-shadow-md group-hover:scale-110 transition-transform" />
+          <img :src="clan.badgeUrls?.medium || clan.badgeUrls?.small" alt="شعار الكلان" class="w-10 h-10 drop-shadow-md group-hover:scale-110 transition-transform" />
           <div class="text-right overflow-hidden">
             <h3 class="text-white font-bold text-sm truncate">{{ clan.name }}</h3>
             <p class="text-gray-200 text-xs truncate">{{ clan.tag }}</p>
@@ -76,7 +76,7 @@
                 <!-- League Name Bar -->
                 <div class="bg-gradient-to-b from-[#d97d28] to-[#9b3b0d] py-2 text-center border-b-2 border-[#5c1c05] shadow-inner relative overflow-hidden">
                      <div class="absolute inset-0 bg-yellow-400 opacity-10 skew-x-12 transform -translate-x-full animate-shimmer"></div>
-                    <h3 class="text-white font-black text-xl drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)]">الدوري (CWL)</h3>
+                    <h3 class="text-white font-black text-xl drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)]">الدوري</h3>
                 </div>
 
                 <!-- Table Header -->
@@ -157,7 +157,7 @@
         <!-- Clan Info Card -->
         <div class="bg-gradient-to-br from-indigo-800 to-purple-900 rounded-2xl p-6 shadow-2xl border-4 border-purple-500">
           <div class="flex items-center gap-6 mb-6">
-            <img :src="selectedClan.badgeUrls.large" alt="Badge" class="w-24 h-24 rounded-full border-4 border-yellow-400 shadow-xl" />
+            <img :src="selectedClan.badgeUrls.large" alt="شعار الكلان" class="w-24 h-24 rounded-full border-4 border-yellow-400 shadow-xl" />
             <div>
               <h2 class="text-3xl font-black text-yellow-400 mb-1">{{ selectedClan.name }}</h2>
               <p class="text-white text-lg">{{ selectedClan.tag }}</p>
@@ -177,7 +177,7 @@
                 class="bg-gradient-to-br from-blue-700 to-blue-900 rounded-lg p-3 border-2 border-blue-500 hover:border-yellow-400 transition-all transform hover:scale-105 cursor-pointer"
               >
                 <p class="font-bold text-white text-sm truncate" :title="member.name">{{ member.name }}</p>
-                <p class="text-yellow-300 text-xs mt-1">🏛️ TH {{ member.townHallLevel }}</p>
+                <p class="text-yellow-300 text-xs mt-1">🏛️ تاون {{ member.townHallLevel }}</p>
               </div>
             </div>
           </div> -->
@@ -216,13 +216,13 @@
                       <!-- Clan vs Opponent -->
                       <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 flex-1 min-w-0">
-                          <img :src="warDetails[warTag].clan.badgeUrls.small" alt="Clan" class="w-8 h-8 rounded-full border-2 border-blue-400" />
+                          <img :src="warDetails[warTag].clan.badgeUrls.small" alt="شعار الكلان" class="w-8 h-8 rounded-full border-2 border-blue-400" />
                           <span class="text-white font-bold text-sm truncate">{{ warDetails[warTag].clan.name }}</span>
                         </div>
-                        <span class="text-yellow-400 font-black text-lg px-2">VS</span>
+                        <span class="text-yellow-400 font-black text-lg px-2">ضد</span>
                         <div class="flex items-center gap-2 flex-1 min-w-0 justify-end">
                           <span class="text-white font-bold text-sm truncate">{{ warDetails[warTag].opponent.name }}</span>
-                          <img :src="warDetails[warTag].opponent.badgeUrls.small" alt="Opponent" class="w-8 h-8 rounded-full border-2 border-red-400" />
+                          <img :src="warDetails[warTag].opponent.badgeUrls.small" alt="شعار الخصم" class="w-8 h-8 rounded-full border-2 border-red-400" />
                         </div>
                       </div>
 
@@ -287,13 +287,29 @@
 
 <script setup>
 import { ref, computed } from "vue";
-import axios from "axios";
+import { useRoute, useRouter } from "vue-router";
 import { topClans } from "../constants/clans";
 import { useClanSummaries } from "../composables/useClanSummaries";
+import { peekGroup, peekWar, fetchGroup, fetchWar, warTagsOf } from "../composables/cwlCache";
 
 const clanSummaries = useClanSummaries();
+const route = useRoute();
+const router = useRouter();
 
-const clanTag = ref("#2PYCUY8RG");
+// The chosen clan is kept in the URL (/ClanCWL?tag=QL92PVUC) and in the browser, so it
+// survives opening a war and coming back, or reopening the site later.
+const STORAGE_KEY = "clancwl_tag";
+const normalizeTag = (t) => `#${String(t || "").trim().replace(/^#/, "").toUpperCase()}`;
+const savedTag = () => {
+  try { return localStorage.getItem(STORAGE_KEY) || ""; } catch { return ""; }
+};
+const rememberTag = (tag) => {
+  try { localStorage.setItem(STORAGE_KEY, tag); } catch { /* storage blocked */ }
+  const q = tag.replace(/^#/, "");
+  if (route.query.tag !== q) router.replace({ query: { ...route.query, tag: q } });
+};
+
+const clanTag = ref(normalizeTag(route.query.tag || savedTag() || topClans[0].tag));
 const cwlData = ref(null);
 const warDetails = ref({});
 const loading = ref(false);
@@ -325,47 +341,52 @@ const groupClans = computed(() => {
 });
 
 const fetchCWL = async () => {
-  if (!clanTag.value) return;
-  loading.value = true;
+  if (!clanTag.value || clanTag.value === "#") return;
+  clanTag.value = normalizeTag(clanTag.value);
+  rememberTag(clanTag.value);
+  const tag = clanTag.value;
+  const id = ++requestId;
   error.value = "";
-  cwlData.value = null;
-  warDetails.value = {};
 
-  try {
-    const response = await axios.get(`/api/clan/${encodeURIComponent(clanTag.value)}/cwl`);
-    cwlData.value = response.data;
-
-    // جلب تفاصيل كل الحروب
-    const allWarTags = cwlData.value.rounds.flatMap(round =>
-      round.warTags.filter(tag => tag !== '#0')
-    );
-
-    const uniqueWarTags = [...new Set(allWarTags)];
-
-    // جلب بيانات كل حرب
-    const warPromises = uniqueWarTags.map(async (warTag) => {
-      try {
-        const warRes = await axios.get(`/api/cwl/war/${encodeURIComponent(warTag)}`);
-        return { tag: warTag, data: warRes.data };
-      } catch (err) {
-        console.error(`Error fetching war ${warTag}:`, err);
-        return { tag: warTag, data: null };
-      }
-    });
-
-    const wars = await Promise.all(warPromises);
-    wars.forEach(({ tag, data }) => {
-      if (data) {
-        warDetails.value[tag] = data;
-      }
-    });
-
-  } catch (err) {
-    error.value = err.response?.data?.error || "فشل في تحميل بيانات دوري الحروب";
-  } finally {
+  // Show what we already have right away (coming back from a war = no reload)
+  const cached = peekGroup(tag);
+  if (cached) {
+    cwlData.value = cached;
+    warDetails.value = cachedWars(cached);
     loading.value = false;
+  } else {
+    cwlData.value = null;
+    warDetails.value = {};
+    loading.value = true;
+  }
+
+  // Then fetch only what is missing or stale (ended wars are never fetched twice)
+  try {
+    const group = await fetchGroup(tag);
+    if (id !== requestId) return; // another clan was chosen meanwhile
+    cwlData.value = group;
+
+    const results = await Promise.all(warTagsOf(group).map((warTag) =>
+      fetchWar(warTag)
+        .then((data) => [warTag, data])
+        .catch((err) => {
+          console.error(`Error fetching war ${warTag}:`, err);
+          return [warTag, peekWar(warTag) || null];
+        })
+    ));
+    if (id !== requestId) return;
+    warDetails.value = Object.fromEntries(results.filter(([, data]) => data));
+  } catch (err) {
+    if (id === requestId && !cached) {
+      error.value = err.response?.data?.error || "فشل في تحميل بيانات دوري الحروب";
+    }
+  } finally {
+    if (id === requestId) loading.value = false;
   }
 };
+let requestId = 0;
+const cachedWars = (group) =>
+  Object.fromEntries(warTagsOf(group).map((t) => [t, peekWar(t)]).filter(([, d]) => d));
 
 // Computed Logic for Standings
 const clanStandings = computed(() => {

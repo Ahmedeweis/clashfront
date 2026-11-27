@@ -20,6 +20,7 @@ export const getSpellImageUrl = (spellName) => {
         "Ice Block Spell": "/Clans/spells/Ice Block Spell.png",
         "Totem Spell": "/Clans/spells/Totem Spell.png",
         "Angry Spell": "/Clans/spells/Angry_Spell_info.png",
+        "Heroic Spell": "/Clans/spells/Heroic Spell.png",
     }
 
     return imageMap[spellName] || null
