@@ -1,5 +1,5 @@
 <template>
-  <section dir="rtl" class="min-h-[calc(100vh-4rem)] bg-gray-50 px-4 py-10">
+  <section dir="rtl" class="min-h-[calc(100vh-4rem)] px-4 py-10">
     <div class="mx-auto max-w-4xl space-y-8">
       <header class="text-center">
         <h1 class="text-2xl font-extrabold text-[#0F172A] md:text-3xl">تصاميم القواعد</h1>

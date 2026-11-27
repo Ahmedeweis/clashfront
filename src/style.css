@@ -7,8 +7,105 @@
   font-style: normal;
 }
 
+/* ── Light "sky" theme ───────────────────────────────────────────────────────
+   Palette tokens (usable as Tailwind classes: bg-sky-page, text-ink, bg-gold-400, …) */
+@theme {
+  --color-ink: #13294b;          /* main text */
+  --color-ink-soft: #4a6385;     /* secondary text */
+  --color-sky-page: #eaf5ff;     /* page background */
+  --color-sky-line: #d3e6f8;     /* card borders */
+  --color-gold-300: #ffe27a;
+  --color-gold-400: #ffc531;
+  --color-gold-500: #f2a516;
+  --color-gold-ink: #3d2405;     /* text on gold */
+  --color-gold-edge: #9a6410;    /* gold button border / 3D edge */
+  --color-royal-400: #4aa3ff;
+  --color-royal-500: #2f7fe0;
+  --color-royal-600: #1f63c4;
+  --color-royal-edge: #174a96;
+}
+
 body {
   font-family: 'Cairo', sans-serif;
+  color: var(--color-ink);
+  min-height: 100vh;
+  background-color: var(--color-sky-page);
+  /* sky: soft white clouds along the top, fading into a pale blue page */
+  background-image:
+    radial-gradient(ellipse 22% 90px at 6% 30px, rgba(255, 255, 255, 0.95), transparent 70%),
+    radial-gradient(ellipse 18% 70px at 24% 70px, rgba(255, 255, 255, 0.8), transparent 70%),
+    radial-gradient(ellipse 20% 80px at 70% 40px, rgba(255, 255, 255, 0.9), transparent 70%),
+    radial-gradient(ellipse 16% 65px at 93% 85px, rgba(255, 255, 255, 0.8), transparent 70%),
+    linear-gradient(180deg, #b9e0ff 0px, #d8eeff 260px, #eaf5ff 620px, #f4f9ff 100%);
+  background-repeat: no-repeat;
+}
+
+/* Game-style buttons: gold (main action) and blue (secondary) with a pressed 3D edge */
+.btn-gold,
+.btn-blue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.25rem;
+  border-radius: 0.75rem;
+  border: 2px solid;
+  font-weight: 800;
+  transition: transform 0.1s, filter 0.15s, box-shadow 0.1s;
+}
+.btn-gold {
+  color: var(--color-gold-ink);
+  border-color: var(--color-gold-edge);
+  background: linear-gradient(180deg, var(--color-gold-300) 0%, var(--color-gold-400) 55%, var(--color-gold-500) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 3px 0 var(--color-gold-edge), 0 6px 14px -4px rgba(154, 100, 16, 0.35);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.btn-blue {
+  color: #fff;
+  border-color: var(--color-royal-edge);
+  background: linear-gradient(180deg, var(--color-royal-400) 0%, var(--color-royal-500) 55%, var(--color-royal-600) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 3px 0 var(--color-royal-edge), 0 6px 14px -4px rgba(23, 74, 150, 0.35);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+}
+.btn-gold:hover:not(:disabled),
+.btn-blue:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.btn-gold:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 0 var(--color-gold-edge);
+}
+.btn-blue:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 1px 0 var(--color-royal-edge);
+}
+.btn-gold:disabled,
+.btn-blue:disabled {
+  opacity: 0.55;
+}
+
+/* White card on the sky background */
+.card-game {
+  background: #fff;
+  border: 1px solid var(--color-sky-line);
+  border-radius: 1rem;
+  box-shadow: 0 10px 28px -16px rgba(31, 99, 196, 0.35);
+}
+
+/* Featured block, like the hero cards: blue with a gold frame */
+.banner-blue {
+  color: #fff;
+  border: 3px solid var(--color-gold-400);
+  border-radius: 1.25rem;
+  background: linear-gradient(180deg, var(--color-royal-400) 0%, var(--color-royal-600) 100%);
+  box-shadow: 0 5px 0 var(--color-royal-edge), 0 14px 30px -12px rgba(23, 74, 150, 0.5);
+}
+
+/* Big bold headings */
+.title-game {
+  font-weight: 900;
+  color: var(--color-ink);
+  letter-spacing: 0.01em;
 }
 /* Tailwind v4 resets buttons to cursor: default; restore the pointer everywhere */
 @layer base {

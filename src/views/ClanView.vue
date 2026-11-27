@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-gray-50">
+  <div class="min-h-screen">
     <!-- Loading State -->
     <div v-if="loading" class="flex flex-col justify-center items-center min-h-[50vh]">
       <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-[#DC2626] mb-4"></div>
@@ -8,7 +8,7 @@
     <div v-else-if="error" class="text-center text-[#DC2626] font-bold my-10">
       حدث خطأ في تحميل بيانات الكلان. حاول مرة أخرى لاحقاً.
     </div>
-    <section v-if="clan" class="p-8 space-y-10 bg-gray-50">
+    <section v-if="clan" class="p-8 space-y-10">
       <!-- ✅ شريط الكلانات فوق -->
       <div class="mx-auto mb-10 grid max-w-6xl grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         <div v-for="c in topClans" :key="c.tag" role="button" tabindex="0"

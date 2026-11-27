@@ -1,12 +1,12 @@
 <template>
-  <div v-if="loading" class="p-6 text-center bg-gray-50 min-h-screen flex flex-col justify-center items-center">
+  <div v-if="loading" class="p-6 text-center min-h-screen flex flex-col justify-center items-center">
     <div class="animate-spin w-10 h-10 border-4 border-[#DC2626] border-t-transparent rounded-full mx-auto"></div>
     <p class="mt-4 text-[#0F172A]/60">جارٍ تحميل بيانات اللاعب...</p>
   </div>
   <div v-else-if="error" class="text-[#DC2626] p-6 text-center">
     ❌ تعذّر تحميل بيانات اللاعب. تأكد من التاج وحاول مرة أخرى.
   </div>
-  <div v-else class="p-4 space-y-8 bg-gray-50">
+  <div v-else class="p-4 space-y-8">
     <!-- Player Header -->
     <div class="mx-auto max-w-6xl rounded-2xl border border-[#f1f1f4] bg-white text-[#1b1c31] shadow-sm">
       <div class="flex flex-col gap-6 p-6 md:flex-row md:items-center md:p-8">

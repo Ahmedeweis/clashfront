@@ -1,5 +1,5 @@
 <template>
-  <header class="sticky top-0 z-50 w-full border-b border-gray-200 bg-white shadow-sm">
+  <header class="app-header sticky top-0 z-50 w-full bg-white/85 shadow-[0_6px_20px_-14px_rgba(23,74,150,0.45)] backdrop-blur-md">
 
     <div class="container mx-auto flex h-16 items-center justify-between gap-4 px-4">
       <!-- Logo + clan search (left side) -->
@@ -32,26 +32,22 @@
           v-for="link in links"
           :key="link.to"
           :to="link.to"
-          class="group relative flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors duration-200"
-          :class="isActive(link) ? 'bg-red-50 text-[#DC2626]' : 'text-slate-600 hover:bg-gray-100 hover:text-[#0F172A]'"
+          class="group relative flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-colors duration-200"
+          :class="isActive(link) ? 'nav-active' : 'text-ink-soft hover:bg-[#e3f1ff] hover:text-ink'"
         >
           <component
             :is="link.icon"
             class="h-4 w-4 transition-colors duration-200"
-            :class="isActive(link) ? 'text-[#DC2626]' : 'text-slate-400 group-hover:text-slate-600'"
+            :class="isActive(link) ? 'text-gold-ink' : 'text-[#7d97b8] group-hover:text-royal-600'"
           />
           <span>{{ link.label }}</span>
-          <span
-            v-if="isActive(link)"
-            class="absolute -bottom-[13px] left-1/2 h-0.5 w-2/3 -translate-x-1/2 rounded-full bg-[#DC2626]"
-          ></span>
         </router-link>
       </nav>
 
       <!-- Mobile menu button -->
       <button
         type="button"
-        class="rounded-lg p-2 text-slate-600 transition-colors hover:bg-gray-100 hover:text-[#0F172A] md:hidden"
+        class="rounded-lg p-2 text-ink-soft transition-colors hover:bg-[#e3f1ff] hover:text-ink md:hidden"
         :aria-expanded="menuOpen"
         aria-label="فتح القائمة"
         @click="menuOpen = !menuOpen"
@@ -85,16 +81,16 @@
       leave-active-class="transition duration-150 ease-in"
       leave-to-class="-translate-y-2 opacity-0"
     >
-      <nav v-if="menuOpen" class="border-t border-gray-100 bg-white px-4 pb-4 pt-2 md:hidden">
+      <nav v-if="menuOpen" class="space-y-1 border-t border-sky-line bg-white px-4 pb-4 pt-2 md:hidden">
         <router-link
           v-for="link in links"
           :key="link.to"
           :to="link.to"
-          class="flex items-center gap-3 rounded-lg px-4 py-3 text-base font-semibold transition-colors"
-          :class="isActive(link) ? 'bg-red-50 text-[#DC2626]' : 'text-slate-600 hover:bg-gray-100 hover:text-[#0F172A]'"
+          class="flex items-center gap-3 rounded-xl px-4 py-3 text-base font-bold transition-colors"
+          :class="isActive(link) ? 'nav-active' : 'text-ink-soft hover:bg-[#e3f1ff] hover:text-ink'"
           @click="menuOpen = false"
         >
-          <component :is="link.icon" class="h-5 w-5" :class="isActive(link) ? 'text-[#DC2626]' : 'text-slate-400'" />
+          <component :is="link.icon" class="h-5 w-5" :class="isActive(link) ? 'text-gold-ink' : 'text-[#7d97b8]'" />
           <span>{{ link.label }}</span>
         </router-link>
       </nav>
@@ -157,6 +153,21 @@ const links = [
 const isActive = (link) => link.match.some((p) => route.path === p || route.path.startsWith(`${p}/`))
 </script>
 <style scoped>
+/* Thin gold line under the header */
+.app-header::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--color-gold-400) 15%, var(--color-gold-500) 50%, var(--color-gold-400) 85%, transparent);
+}
+/* Active tab: a small gold game button */
+.nav-active {
+  color: var(--color-gold-ink);
+  background: linear-gradient(180deg, var(--color-gold-300), var(--color-gold-400));
+  box-shadow: inset 0 0 0 1px rgba(154, 100, 16, 0.45), 0 2px 0 var(--color-gold-edge);
+}
 .dash-search {
   position: relative;
 }
@@ -174,14 +185,14 @@ const isActive = (link) => link.match.some((p) => route.path === p || route.path
   height: 1rem;
 }
 .dash-search:focus-within .dash-search-icon {
-  color: #dc2626;
+  color: var(--color-royal-600);
 }
 .dash-search-input {
-  color: #1b1c31;
+  color: var(--color-ink);
   padding: 0.65rem 0.85rem;
   padding-inline-start: 2.5rem;
-  background-color: #f9f9f9;
-  border: 1px solid #f1f1f4;
+  background-color: #f3f9ff;
+  border: 1px solid var(--color-sky-line);
   border-radius: 0.5rem;
   outline: none;
   width: 100%;
@@ -193,11 +204,11 @@ const isActive = (link) => link.match.some((p) => route.path === p || route.path
   color: #99a1b7;
 }
 .dash-search-input:hover {
-  border-color: #e5e5ea;
+  border-color: #b9d6f3;
 }
 .dash-search-input:focus {
   background-color: #fff;
-  border-color: rgba(220, 38, 38, 0.4);
-  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.08);
+  border-color: rgba(31, 99, 196, 0.5);
+  box-shadow: 0 0 0 3px rgba(47, 127, 224, 0.15);
 }
 </style>
