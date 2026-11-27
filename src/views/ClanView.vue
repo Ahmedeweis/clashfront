@@ -132,22 +132,22 @@
         <div class="flex justify-between items-center flex-wrap gap-6">
           <div class="flex flex-wrap justify-start gap-4">
             <div
-              class="flex flex-col items-center justify-center w-28 h-28 rounded-2xl text-white shadow-lg bg-[#DC2626]">
+              class="flex flex-col items-center justify-center w-28 h-28 rounded-2xl text-white shadow-lg bg-green-600">
               <span class="text-4xl font-extrabold">{{ clan.warWinStreak }}</span>
               <span class="text-sm opacity-90 mt-1">انتصارات</span>
             </div>
             <div
-              class="flex flex-col items-center justify-center w-28 h-28 rounded-2xl text-white shadow-lg bg-[#0F172A]">
+              class="flex flex-col items-center justify-center w-28 h-28 rounded-2xl text-ink shadow-lg bg-gray-200">
               <span class="text-4xl font-extrabold">{{ clan.warTies }}</span>
-              <span class="text-sm opacity-90 mt-1">تعادلات</span>
+              <span class="text-sm text-ink-soft mt-1">تعادلات</span>
             </div>
             <div
-              class="flex flex-col items-center justify-center w-28 h-28 rounded-2xl text-white shadow-lg bg-[#1e293b]">
+              class="flex flex-col items-center justify-center w-28 h-28 rounded-2xl text-white shadow-lg bg-red-600">
               <span class="text-4xl font-extrabold">{{ clan.warLosses }}</span>
               <span class="text-sm opacity-90 mt-1">خسائر</span>
             </div>
             <div class="flex flex-col items-center justify-center w-28 h-28 rounded-2xl text-white shadow-lg"
-              :class="clan.isWarLogPublic ? 'bg-[#DC2626]/80' : 'bg-gray-400'">
+              :class="clan.isWarLogPublic ? 'bg-royal-600' : 'bg-gray-400'">
               <span class="text-2xl font-bold">{{ clan.isWarLogPublic ? '✔' : '✖' }}</span>
               <span class="text-sm opacity-90 mt-1">سجل عام</span>
             </div>
