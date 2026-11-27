@@ -1,6 +1,6 @@
 <template>
-  <section dir="rtl" class="min-h-screen px-4 py-8 text-[#1b1c31]">
-    <div class="space-y-8">
+  <section dir="rtl" class="min-h-screen px-4 py-8 text-[#1b1c31] md:px-8">
+    <div class="mx-auto max-w-7xl space-y-8">
       <!-- العنوان + التصدير -->
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>

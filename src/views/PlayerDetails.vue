@@ -8,7 +8,7 @@
   </div>
   <div v-else class="p-4 space-y-8">
     <!-- Player Header -->
-    <div class="rounded-2xl border border-[#f1f1f4] bg-white text-[#1b1c31] shadow-sm">
+    <div class="mx-auto max-w-6xl rounded-2xl border border-[#f1f1f4] bg-white text-[#1b1c31] shadow-sm">
       <div class="flex flex-col gap-6 p-6 md:flex-row md:items-center md:p-8">
         <!-- Town Hall -->
         <div class="flex h-28 w-28 shrink-0 items-center justify-center self-center rounded-2xl bg-[#f9f9f9] md:self-auto">
@@ -125,7 +125,7 @@
       </div>
     </div>
     <!-- Troops, spells, pets... (one block for every category) -->
-    <div class="space-y-6">
+    <div class="mx-auto max-w-6xl space-y-6">
       <!-- Export all -->
       <div dir="rtl" class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-xl font-extrabold text-[#1b1c31]">جيش اللاعب</h2>
@@ -194,7 +194,7 @@
       </section>
     </div>
     <!-- Player info: one card, titled sections, items in a 4-column grid (icon box + label + value) -->
-    <div dir="rtl" class="rounded-2xl border border-[#e8ecf2] bg-white p-6 shadow-sm">
+    <div dir="rtl" class="mx-auto max-w-6xl rounded-2xl border border-[#e8ecf2] bg-white p-6 shadow-sm">
       <section v-for="(section, si) in infoSections" :key="section.title" :class="si ? 'mt-8' : ''">
         <h2 class="mb-5 border-b border-[#eef1f5] pb-3 text-xl font-bold text-ink">{{ section.title }}</h2>
         <div class="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-5">

@@ -8,8 +8,8 @@
     <div v-else-if="error" class="text-center text-[#DC2626] font-bold my-10">
       حدث خطأ في تحميل بيانات الكلان. حاول مرة أخرى لاحقاً.
     </div>
-    <!-- Full window width with a 16px margin, like the header bar -->
-    <section v-if="clan" class="space-y-10 px-4 py-8">
+    <!-- One container for the whole page -->
+    <section v-if="clan" class="mx-auto box-content max-w-6xl space-y-10 px-3 py-8 md:px-6">
       <!-- البحث عن كلان بالتاج -->
       <form dir="rtl" class="card-game flex flex-col gap-3 p-4 sm:flex-row sm:items-center" @submit.prevent="searchClan">
         <input v-model="searchQuery" type="search" dir="ltr" placeholder="ابحث عن كلان بالتاج (مثال: #2PYCUY8RG)"

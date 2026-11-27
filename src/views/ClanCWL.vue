@@ -1,6 +1,6 @@
 <template>
-  <div class="min-h-screen px-4 py-8">
-    <div>
+  <div class="min-h-screen p-4 md:p-8">
+    <div class="mx-auto max-w-6xl">
       <!-- Header -->
       <div class="mb-8 text-center">
         <h1 class="title-game mb-2 text-4xl md:text-5xl">⚔️ دوري حروب العشائر ⚔️</h1>
@@ -61,7 +61,7 @@
       <div v-if="cwlData && selectedClan" class="space-y-10">
 
         <!-- Group standings -->
-        <div class="standings overflow-hidden rounded-2xl border-[3px] border-gold-400 bg-white">
+        <div class="standings mx-auto max-w-4xl overflow-hidden rounded-2xl border-[3px] border-gold-400 bg-white">
           <div class="bg-gradient-to-b from-royal-400 to-royal-600 px-4 py-3 text-center">
             <h2 class="standings-title text-2xl font-black tracking-wide text-white">المجموعة</h2>
           </div>
