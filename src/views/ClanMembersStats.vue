@@ -405,14 +405,8 @@
     </div>
   </section>
   <section v-if="stats.length"
-    ref="rankingsRef" class="table-bleed p-4 md:p-6 card-game !border-2 !border-gold-400"
+    class="table-bleed p-4 md:p-6 card-game !border-2 !border-gold-400"
     style="direction: rtl;">
-    <!-- Save both sections as one image -->
-    <div data-no-capture class="mb-4 flex justify-end">
-      <button type="button" data-no-capture class="btn-blue px-4 py-2 text-sm" :disabled="!!savingImage" @click="saveImage('both')">
-        📷 {{ savingImage === 'both' ? 'جاري الحفظ...' : 'صورة للقسمين' }}
-      </button>
-    </div>
     <!-- أقوى هجوم - Full Width -->
     <div ref="attackRef" class="bg-white rounded-xl p-6 border-2 border-green-200 mb-8">
       <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -2012,12 +2006,10 @@ const fetchClanData = async (append = false, group = null) => {
   }
 };
 // ---- Save the strongest attack / defense sections as PNG (no more manual screenshots) ----
-const rankingsRef = ref(null)
 const attackRef = ref(null)
 const defenseRef = ref(null)
 const savingImage = ref('')
 const IMAGE_TARGETS = {
-  both: { el: rankingsRef, name: 'أقوى-هجوم-ودفاع' },
   attack: { el: attackRef, name: 'أقوى-هجوم' },
   defense: { el: defenseRef, name: 'أقوى-دفاع' },
 }
