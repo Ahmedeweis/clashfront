@@ -316,7 +316,6 @@ const topClans = cwlClans
 const allMembers = ref([])
 const loadingAll = ref(false)
 const errorAll = ref(false)
-const delay = (ms) => new Promise((r) => setTimeout(r, ms))
 // ✅ إحصائيات التاون
 const townhallStats = computed(() => {
   const stats = {}
@@ -331,46 +330,39 @@ const townhallStats = computed(() => {
 const sortedMembers = computed(() => {
   return [...allMembers.value].sort((a, b) => b.townHallLevel - a.townHallLevel)
 })
-// ✅ تحميل جميع الكلانات
 // ✅ تحميل جميع الكلانات مع كاش
-const loadAllClans = async () => {
-  loadingAll.value = true
+// Members of all clans, cached in the browser. Any saved copy shows right away (no loading
+// screen); when it is older than 10 minutes it is refreshed in the background. The clans are
+// fetched in parallel (the backend caches the Clash of Clans API).
+const MEMBERS_CACHE_KEY = "allMembersCache"
+const MEMBERS_FRESH_MS = 10 * 60 * 1000
+const readMembersCache = () => {
+  try { return JSON.parse(localStorage.getItem(MEMBERS_CACHE_KEY) || "null") } catch { return null }
+}
+const loadAllClans = async ({ force = false } = {}) => {
   errorAll.value = false
+  const cached = readMembersCache()
+  if (cached?.data?.length) {
+    allMembers.value = cached.data
+    if (!force && Date.now() - cached.timestamp < MEMBERS_FRESH_MS) return
+  } else {
+    loadingAll.value = true
+  }
   try {
-    // 1) جرب تجيب من الكاش
-    const cached = localStorage.getItem("allMembersCache")
-    if (cached) {
-      const { data, timestamp } = JSON.parse(cached)
-      const now = Date.now()
-      // 2) صلاحية الكاش (10 دقائق مثلاً)
-      if (now - timestamp < 10 * 60 * 1000) {
-        allMembers.value = data
-        loadingAll.value = false
-        return
-      }
-    }
-    // 3) مفيش كاش أو منتهي → هات من السيرفر
-    let all = []
-    for (const c of topClans) {
-      const res = await axios.get(
-        `/api/clan/${encodeURIComponent(c.tag)}`
-      )
-      const membersWithClan = res.data.memberList.map((m) => ({
-        ...m,
-        clan: { name: res.data.name, tag: res.data.tag }
-      }))
-      all.push(...membersWithClan)
-      await delay(500)
-    }
-    allMembers.value = all
-    // 4) خزن في الكاش
-    localStorage.setItem(
-      "allMembersCache",
-      JSON.stringify({ data: all, timestamp: Date.now() })
+    const clans = await Promise.all(
+      topClans.map((c) => axios.get(`/api/clan/${encodeURIComponent(c.tag)}`).then((res) => res.data))
     )
+    const all = clans.flatMap((clan) =>
+      clan.memberList.map((m) => ({ ...m, clan: { name: clan.name, tag: clan.tag } }))
+    )
+    allMembers.value = all
+    try {
+      localStorage.setItem(MEMBERS_CACHE_KEY, JSON.stringify({ data: all, timestamp: Date.now() }))
+    } catch { /* storage full or blocked */ }
   } catch (err) {
     console.error(err)
-    errorAll.value = true
+    // Keep showing the saved copy if there is one
+    if (!allMembers.value.length) errorAll.value = true
   } finally {
     loadingAll.value = false
   }
