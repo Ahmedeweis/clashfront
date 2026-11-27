@@ -129,7 +129,7 @@
                         :title="'Town Hall ' + member.townhallLevel" />
                       <p
                         class="text-xl font-black text-white bg-royal-600 px-3 py-1 rounded-lg shadow-md border border-royal-400 transform -skew-x-12">
-                        <span class="transform skew-x-12 inline-block">#{{ member.mapPosition }}</span>
+                        <span class="transform skew-x-12 inline-block">#{{ getPlayerMapPosition(member.tag) }}</span>
                       </p>
                     </div>
                   </div>
@@ -190,7 +190,7 @@
                         :title="'Town Hall ' + member.townhallLevel" />
                       <p
                         class="text-xl font-black text-white bg-red-600 px-3 py-1 rounded-lg shadow-md border border-red-400 transform -skew-x-12">
-                        <span class="transform skew-x-12 inline-block">#{{ member.mapPosition }}</span>
+                        <span class="transform skew-x-12 inline-block">#{{ getPlayerMapPosition(member.tag) }}</span>
                       </p>
                     </div>
                   </div>
@@ -244,22 +244,14 @@
               <h4 class="text-royal-600 font-bold">{{ war.clan.name }}</h4>
             </div>
             <div class="flex pb-4 gap-1 flex-wrap">
-              <div v-for="i in war.teamSize" :key="'clan-' + i" class="flex-shrink-0 relative group w-12 text-center">
-                <template v-if="getMemberAt(war.clan.members, i)">
-                  <img :src="getTownhallImage(getMemberAt(war.clan.members, i).townhallLevel)"
-                    class="w-10 h-10 mx-auto object-contain filter drop-shadow-lg transition-transform transform group-hover:scale-125" />
-                  <span
-                    class="absolute -bottom-4 left-1/2 transform -translate-x-1/2 text-[10px] text-ink-soft font-mono">
-                    {{ i }}
-                  </span>
-                </template>
-                <div v-else class="relative w-full h-full">
-                  <img :src="getTownhallImage(1)" class="w-10 h-10 mx-auto object-contain opacity-30 grayscale" />
-                  <span
-                    class="absolute -bottom-4 left-1/2 transform -translate-x-1/2 text-[10px] text-ink-soft font-mono">
-                    {{ i }}
-                  </span>
-                </div>
+              <!-- Members in map order, numbered 1..N (CWL map positions are not contiguous) -->
+              <div v-for="(m, i) in sortedClanMembers" :key="'clan-' + m.tag" class="flex-shrink-0 relative group w-12 text-center">
+                <img :src="getTownhallImage(m.townhallLevel)" :title="m.name"
+                  class="w-10 h-10 mx-auto object-contain filter drop-shadow-lg transition-transform transform group-hover:scale-125" />
+                <span
+                  class="absolute -bottom-4 left-1/2 transform -translate-x-1/2 text-[10px] text-ink-soft font-mono">
+                  {{ i + 1 }}
+                </span>
               </div>
             </div>
           </div>
@@ -271,22 +263,13 @@
               <h4 class="text-red-600 font-bold">{{ war.opponent.name }}</h4>
             </div>
             <div class="flex  pb-4 gap-1 flex-wrap">
-              <div v-for="i in war.teamSize" :key="'opp-' + i" class="flex-shrink-0 relative group w-12 text-center">
-                <template v-if="getMemberAt(war.opponent.members, i)">
-                  <img :src="getTownhallImage(getMemberAt(war.opponent.members, i).townhallLevel)"
-                    class="w-10 h-10 mx-auto object-contain filter drop-shadow-lg transition-transform transform group-hover:scale-125" />
-                  <span
-                    class="absolute -bottom-4 left-1/2 transform -translate-x-1/2 text-[10px] text-ink-soft font-mono">
-                    {{ i }}
-                  </span>
-                </template>
-                <div v-else class="relative w-full h-full">
-                  <img :src="getTownhallImage(1)" class="w-10 h-10 mx-auto object-contain opacity-30 grayscale" />
-                  <span
-                    class="absolute -bottom-4 left-1/2 transform -translate-x-1/2 text-[10px] text-ink-soft font-mono">
-                    {{ i }}
-                  </span>
-                </div>
+              <div v-for="(m, i) in sortedOpponentMembers" :key="'opp-' + m.tag" class="flex-shrink-0 relative group w-12 text-center">
+                <img :src="getTownhallImage(m.townhallLevel)" :title="m.name"
+                  class="w-10 h-10 mx-auto object-contain filter drop-shadow-lg transition-transform transform group-hover:scale-125" />
+                <span
+                  class="absolute -bottom-4 left-1/2 transform -translate-x-1/2 text-[10px] text-ink-soft font-mono">
+                  {{ i + 1 }}
+                </span>
               </div>
             </div>
           </div>
@@ -637,10 +620,6 @@ const getBaseImage = (member, side) => {
   return getTownhallImage(member.townhallLevel)
 }
 
-const getMemberAt = (members, position) => {
-  return members?.find(m => m.mapPosition == position)
-}
-
 // Helper function to get player name from tag
 const getPlayerName = (tag) => {
   if (!war.value) return tag
@@ -657,18 +636,14 @@ const getPlayerName = (tag) => {
   return tag
 }
 
-// Helper function to get player map position from tag
+// Player number shown on the page: 1..N in map order within the player's side.
+// CWL map positions are not contiguous (e.g. 1..13 then 23, 26), so the raw value
+// would not match the map or the lineup.
 const getPlayerMapPosition = (tag) => {
-  if (!war.value) return '?'
-
-  // Search in clan members
-  const clanMember = war.value.clan?.members?.find(m => m.tag === tag)
-  if (clanMember) return clanMember.mapPosition
-
-  // Search in opponent members
-  const opponentMember = war.value.opponent?.members?.find(m => m.tag === tag)
-  if (opponentMember) return opponentMember.mapPosition
-
+  const inClan = sortedClanMembers.value.findIndex(m => m.tag === tag)
+  if (inClan >= 0) return inClan + 1
+  const inOpponent = sortedOpponentMembers.value.findIndex(m => m.tag === tag)
+  if (inOpponent >= 0) return inOpponent + 1
   return '?'
 }
 
