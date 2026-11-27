@@ -1,6 +1,6 @@
 <template>
-  <!-- One container for the whole page, the same width as the header bar -->
-  <div dir="rtl" class="mx-auto box-content max-w-6xl space-y-8 px-3 py-8 md:px-6">
+  <!-- Full window width with a 16px margin, like the war table -->
+  <div dir="rtl" class="space-y-8 px-4 py-8">
   <!-- CWL Clan Selector -->
   <section dir="rtl">
     <!-- Header -->
@@ -235,7 +235,7 @@
       </button>
     </div>
     <!-- War Breakdown Table (STRICT UI) -->
-    <div class="table-bleed overflow-x-auto card-game">
+    <div class="overflow-x-auto card-game">
       <table class="w-full text-sm border-collapse">
         <thead
           class="bg-[#eef6ff] text-ink-soft uppercase text-[11px] font-bold tracking-wider sticky top-0 z-30 shadow-lg">
@@ -405,7 +405,7 @@
     </div>
   </section>
   <section v-if="stats.length"
-    class="table-bleed p-4 md:p-6 card-game !border-2 !border-gold-400"
+    class="p-4 md:p-6 card-game !border-2 !border-gold-400"
     style="direction: rtl;">
     <!-- أقوى هجوم - Full Width -->
     <div ref="attackRef" class="bg-white rounded-xl p-6 border-2 border-green-200 mb-8">
@@ -2229,11 +2229,3 @@ const getScoreBarColor = (score) => {
 }
 </script>
 
-<style scoped>
-/* Full window width (16px margin), not the page container: the war breakdown table
-   and the strongest attack / defense section */
-.table-bleed {
-  margin-left: calc(50% - 50vw + 1rem);
-  margin-right: calc(50% - 50vw + 1rem);
-}
-</style>
