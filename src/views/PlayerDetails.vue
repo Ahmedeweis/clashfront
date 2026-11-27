@@ -197,8 +197,7 @@
     <div dir="rtl" class="rounded-2xl border border-[#e8ecf2] bg-white p-6 shadow-sm">
       <section v-for="(section, si) in infoSections" :key="section.title" :class="si ? 'mt-8' : ''">
         <h2 class="mb-5 border-b border-[#eef1f5] pb-3 text-xl font-bold text-ink">{{ section.title }}</h2>
-        <div class="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-[repeat(var(--cols),minmax(0,1fr))]"
-          :style="{ '--cols': colsFor(section.items.length) }">
+        <div class="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
           <div v-for="item in section.items" :key="item.key" class="flex min-w-0 items-center gap-3">
             <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#f3f5f8] text-ink">
               <img v-if="item.img" :src="item.img" alt="" class="h-10 w-10 object-contain" />
@@ -297,13 +296,13 @@ const infoSections = computed(() => {
   const legend = p.legendStatistics
   add('إحصائيات الأساطير', legend ? [
     { key: 'legendNow', label: 'الكؤوس الحالية', value: legend.legendTrophies ?? 0, icon: 'crown' },
-    legend.bestSeason && { key: 'legendBest', label: 'أفضل موسم', value: `#${legend.bestSeason.rank} · ${legend.bestSeason.trophies} كأس`, icon: 'crown' },
-    legend.bestBuilderBaseSeason && { key: 'legendBuilder', label: 'أفضل موسم بنّاء', value: `#${legend.bestBuilderBaseSeason.rank} · ${legend.bestBuilderBaseSeason.trophies} كأس`, icon: 'crown' },
+    legend.bestSeason && { key: 'legendBest', label: 'أفضل موسم', value: `المركز #${legend.bestSeason.rank} · ${legend.bestSeason.trophies} كأس`, icon: 'crown' },
+    legend.bestBuilderBaseSeason && { key: 'legendBuilder', label: 'أفضل موسم بنّاء', value: `المركز #${legend.bestBuilderBaseSeason.rank} · ${legend.bestBuilderBaseSeason.trophies} كأس`, icon: 'crown' },
   ] : [])
 
   add('الملف الشخصي', [
     { key: 'role', label: 'الرتبة', value: roleLabel.value || '—', icon: 'user' },
-    { key: 'war', label: 'الحروب', value: p.warPreference === 'in' ? 'مشارك' : 'غير مشارك', icon: 'swords' },
+    { key: 'war', label: 'المشاركة في الحروب', value: p.warPreference === 'in' ? 'مشارك' : 'غير مشارك', icon: 'swords' },
     { key: 'donations', label: 'التبرعات', value: p.donations ?? 0, icon: 'up' },
     { key: 'received', label: 'المستلم', value: p.donationsReceived ?? 0, icon: 'down' },
     { key: 'capital', label: 'عاصمة الكلان', value: formatNumber(p.clanCapitalContributions), icon: 'castle' },
@@ -326,8 +325,6 @@ const infoSections = computed(() => {
 // A section with fewer than 4 items joins the next one (titles joined with ' · '), so every
 // section fills at least one row of the 4-column grid; a small last one joins the previous one.
 const MIN_PER_SECTION = 4
-// Desktop columns so rows stay full: 5–7 items → one row, 8–11 → two rows of 4–6, …
-const colsFor = (n) => Math.ceil(n / Math.max(1, Math.floor(n / MIN_PER_SECTION)))
 const mergeSmallSections = (sections) => {
   const merged = []
   let pending = null
