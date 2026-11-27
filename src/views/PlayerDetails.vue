@@ -196,19 +196,20 @@
     <!-- Player info: one card, titled sections, items in a 4-column grid (icon box + label + value) -->
     <div dir="rtl" class="rounded-2xl border border-[#e8ecf2] bg-white p-6 shadow-sm">
       <section v-for="(section, si) in infoSections" :key="section.title" :class="si ? 'mt-8' : ''">
-        <h2 class="mb-5 border-b border-[#eef1f5] pb-3 text-lg font-bold text-ink">{{ section.title }}</h2>
-        <div class="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+        <h2 class="mb-5 border-b border-[#eef1f5] pb-3 text-xl font-bold text-ink">{{ section.title }}</h2>
+        <div class="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-[repeat(var(--cols),minmax(0,1fr))]"
+          :style="{ '--cols': colsFor(section.items.length) }">
           <div v-for="item in section.items" :key="item.key" class="flex min-w-0 items-center gap-3">
-            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#f3f5f8] text-ink">
-              <img v-if="item.img" :src="item.img" alt="" class="h-8 w-8 object-contain" />
-              <svg v-else class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"
+            <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#f3f5f8] text-ink">
+              <img v-if="item.img" :src="item.img" alt="" class="h-10 w-10 object-contain" />
+              <svg v-else class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path v-for="(d, di) in INFO_ICONS[item.icon]" :key="di" :d="d" />
               </svg>
             </div>
             <div class="min-w-0">
-              <p class="text-xs font-semibold text-ink-soft">{{ item.label }}</p>
-              <p class="truncate text-base font-bold text-ink" :dir="item.ltr ? 'ltr' : null" :title="String(item.value)">
+              <p class="text-sm font-semibold text-ink-soft">{{ item.label }}</p>
+              <p class="truncate text-lg font-bold text-ink" :dir="item.ltr ? 'ltr' : null" :title="String(item.value)">
                 {{ item.value }}
               </p>
             </div>
@@ -296,13 +297,13 @@ const infoSections = computed(() => {
   const legend = p.legendStatistics
   add('إحصائيات الأساطير', legend ? [
     { key: 'legendNow', label: 'الكؤوس الحالية', value: legend.legendTrophies ?? 0, icon: 'crown' },
-    legend.bestSeason && { key: 'legendBest', label: 'أفضل موسم', value: `المركز #${legend.bestSeason.rank} · ${legend.bestSeason.trophies} كأس`, icon: 'crown' },
-    legend.bestBuilderBaseSeason && { key: 'legendBuilder', label: 'أفضل موسم بنّاء', value: `المركز #${legend.bestBuilderBaseSeason.rank} · ${legend.bestBuilderBaseSeason.trophies} كأس`, icon: 'crown' },
+    legend.bestSeason && { key: 'legendBest', label: 'أفضل موسم', value: `#${legend.bestSeason.rank} · ${legend.bestSeason.trophies} كأس`, icon: 'crown' },
+    legend.bestBuilderBaseSeason && { key: 'legendBuilder', label: 'أفضل موسم بنّاء', value: `#${legend.bestBuilderBaseSeason.rank} · ${legend.bestBuilderBaseSeason.trophies} كأس`, icon: 'crown' },
   ] : [])
 
   add('الملف الشخصي', [
     { key: 'role', label: 'الرتبة', value: roleLabel.value || '—', icon: 'user' },
-    { key: 'war', label: 'المشاركة في الحروب', value: p.warPreference === 'in' ? 'مشارك' : 'غير مشارك', icon: 'swords' },
+    { key: 'war', label: 'الحروب', value: p.warPreference === 'in' ? 'مشارك' : 'غير مشارك', icon: 'swords' },
     { key: 'donations', label: 'التبرعات', value: p.donations ?? 0, icon: 'up' },
     { key: 'received', label: 'المستلم', value: p.donationsReceived ?? 0, icon: 'down' },
     { key: 'capital', label: 'عاصمة الكلان', value: formatNumber(p.clanCapitalContributions), icon: 'castle' },
@@ -319,8 +320,28 @@ const infoSections = computed(() => {
     key: `house-${e.type}`, label: HOUSE_PARTS[e.type] || e.type, value: `#${e.id}`, icon: 'house', ltr: true,
   })))
 
-  return sections
+  return mergeSmallSections(sections)
 })
+
+// A section with fewer than 4 items joins the next one (titles joined with ' · '), so every
+// section fills at least one row of the 4-column grid; a small last one joins the previous one.
+const MIN_PER_SECTION = 4
+// Desktop columns so rows stay full: 5–7 items → one row, 8–11 → two rows of 4–6, …
+const colsFor = (n) => Math.ceil(n / Math.max(1, Math.floor(n / MIN_PER_SECTION)))
+const mergeSmallSections = (sections) => {
+  const merged = []
+  let pending = null
+  for (const sec of sections) {
+    const cur = pending ? { title: `${pending.title} · ${sec.title}`, items: [...pending.items, ...sec.items] } : sec
+    if (cur.items.length < MIN_PER_SECTION) pending = cur
+    else { merged.push(cur); pending = null }
+  }
+  if (pending) {
+    const last = merged.pop()
+    merged.push(last ? { title: `${last.title} · ${pending.title}`, items: [...last.items, ...pending.items] } : pending)
+  }
+  return merged
+}
 const headerStats = computed(() => [
   { label: 'الكؤوس', value: player.value?.trophies ?? 0 },
   { label: 'أعلى كؤوس', value: player.value?.bestTrophies ?? 0 },
