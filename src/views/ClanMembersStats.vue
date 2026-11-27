@@ -4,41 +4,41 @@
     <!-- Header -->
     <div class="mb-4 text-center">
       <h2
-        class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-orange-400 to-red-400 mb-1">
+        class="title-game text-2xl mb-1">
         ⚔️ دوري حروب العشائر ⚔️
       </h2>
-      <p class="text-slate-400 text-xs">اختر كلانًا أساسيًا لعرض إحصائياته ومجموعته</p>
+      <p class="text-ink-soft text-xs">اختر كلانًا أساسيًا لعرض إحصائياته ومجموعته</p>
     </div>
     <!-- 4 Primary Clans -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
       <button v-for="clan in topClans" :key="clan.tag" @click="selectPrimaryClan(clan.tag)"
         class="flex items-center gap-2 p-3 rounded-xl border-2 transition-all transform hover:scale-105 shadow-md"
         :class="activePrimaryTag === clan.tag
-          ? 'bg-gradient-to-br from-indigo-600 to-purple-700 border-yellow-400 shadow-yellow-400/30'
-          : 'bg-gradient-to-br from-slate-800 to-slate-900 border-slate-600 hover:border-indigo-400'">
+          ? 'bg-white border-gold-500 ring-2 ring-gold-300'
+          : 'bg-white border-sky-line hover:border-royal-400'">
         <img v-if="clanSummaries[clan.tag]?.badgeUrls" :src="clanSummaries[clan.tag].badgeUrls.medium" :alt="clan.name" class="w-9 h-9 object-contain drop-shadow-md shrink-0" />
         <span v-else class="w-9 h-9 shrink-0 rounded-lg bg-gray-200 animate-pulse"></span>
         <div class="text-right overflow-hidden min-w-0">
           <h3 class="font-bold text-sm truncate"
-            :class="activePrimaryTag === clan.tag ? 'text-yellow-300' : 'text-white'">{{ clan.name }}</h3>
+            :class="activePrimaryTag === clan.tag ? 'text-gold-ink' : 'text-ink'">{{ clan.name }}</h3>
           <p class="text-[10px] truncate"
-            :class="activePrimaryTag === clan.tag ? 'text-yellow-500/70' : 'text-slate-500'">{{ clan.tag }}</p>
+            :class="activePrimaryTag === clan.tag ? 'text-[#b7791f]' : 'text-ink-soft'">{{ clan.tag }}</p>
         </div>
       </button>
     </div>
     <!-- Loading group clans spinner -->
     <div v-if="cwlGroupLoading" class="text-center py-3">
-      <div class="inline-block animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-yellow-400"></div>
-      <span class="text-slate-400 text-xs mr-2">جاري تحميل المجموعة...</span>
+      <div class="inline-block animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-royal-500"></div>
+      <span class="text-ink-soft text-xs mr-2">جاري تحميل المجموعة...</span>
     </div>
     <!-- CWL Group Clans (the other 7 in the league) -->
     <template v-else-if="cwlGroupClans.length">
       <div class="flex items-center gap-2 mb-2">
-        <div class="h-px flex-1 bg-gradient-to-r from-transparent via-slate-600 to-transparent"></div>
+        <div class="h-px flex-1 bg-gradient-to-r from-transparent via-[#b9d6f3] to-transparent"></div>
         <div class="flex flex-col items-center gap-1 px-4">
-          <span class="text-xs text-slate-500 font-bold">الكلانات المشاركة في المجموعة</span>
+          <span class="text-xs text-ink-soft font-bold">الكلانات المشاركة في المجموعة</span>
           <button @click="fetchAllGroupClans" :disabled="loading || loadingAll"
-            class="group relative overflow-hidden px-4 py-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-[10px] font-black shadow-lg hover:shadow-indigo-500/30 transition-all transform hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
+            class="btn-blue group relative overflow-hidden !rounded-full !px-4 !py-1.5 text-[10px] disabled:cursor-not-allowed">
             <div v-if="loadingAll" class="flex items-center gap-2">
               <div class="animate-spin rounded-full h-3 w-3 border-t-2 border-white"></div>
               <span>جاري تحميل {{ loadedClansCount }}/{{ totalClansToLoad }}</span>
@@ -53,19 +53,19 @@
             </div>
           </button>
         </div>
-        <div class="h-px flex-1 bg-gradient-to-r from-transparent via-slate-600 to-transparent"></div>
+        <div class="h-px flex-1 bg-gradient-to-r from-transparent via-[#b9d6f3] to-transparent"></div>
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2">
         <button v-for="clan in cwlGroupClans" :key="clan.tag" @click="selectClan(clan.tag)"
           class="flex items-center gap-2 p-2 rounded-xl border-2 transition-all transform hover:scale-105 shadow-sm"
           :class="clanTag === clan.tag
-            ? 'bg-gradient-to-br from-orange-600 to-red-700 border-yellow-400 shadow-yellow-400/20'
-            : 'bg-gradient-to-br from-slate-900 to-gray-900 border-slate-700 hover:border-orange-500'">
+            ? 'bg-[#fff4cc] border-gold-500'
+            : 'bg-white border-sky-line hover:border-royal-400'">
           <!-- Name on the LEFT, badge on the RIGHT -->
           <div class="text-left overflow-hidden min-w-0 flex-1">
-            <h3 class="font-bold text-xs truncate" :class="clanTag === clan.tag ? 'text-yellow-300' : 'text-white'">{{
+            <h3 class="font-bold text-xs truncate" :class="clanTag === clan.tag ? 'text-gold-ink' : 'text-ink'">{{
               clan.name }}</h3>
-            <p class="text-[9px] truncate" :class="clanTag === clan.tag ? 'text-yellow-500/70' : 'text-slate-600'">{{
+            <p class="text-[9px] truncate" :class="clanTag === clan.tag ? 'text-[#b7791f]' : 'text-ink-soft'">{{
               clan.tag }}</p>
           </div>
           <img :src="clan.badgeUrls?.medium || clan.badgeUrls?.small" alt="شعار الكلان"
@@ -77,26 +77,26 @@
   <!-- Search Section -->
   <section class="p-6 max-w-5xl mx-auto mb-8">
     <div
-      class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 border border-slate-700 shadow-2xl">
+      class="relative overflow-hidden card-game">
       <!-- Decorative background elements -->
-      <div class="absolute top-0 right-0 w-64 h-64 bg-indigo-500 rounded-full blur-3xl opacity-10"></div>
-      <div class="absolute bottom-0 left-0 w-64 h-64 bg-purple-500 rounded-full blur-3xl opacity-10"></div>
+      <div class="absolute top-0 right-0 w-64 h-64 bg-royal-400 rounded-full blur-3xl opacity-15"></div>
+      <div class="absolute bottom-0 left-0 w-64 h-64 bg-gold-300 rounded-full blur-3xl opacity-25"></div>
       <div class="relative z-10 p-8">
         <!-- Header -->
         <div class="text-center mb-6">
           <h2
-            class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 mb-2">
+            class="title-game text-3xl mb-2">
             🔍 البحث عن كلان
           </h2>
-          <p class="text-slate-400 text-sm">ابحث عن إحصائيات أي كلان في الدوري</p>
+          <p class="text-ink-soft text-sm">ابحث عن إحصائيات أي كلان في الدوري</p>
         </div>
         <!-- Search Input -->
         <div class="flex gap-3 items-center mb-6" style="direction: rtl;">
           <div class="flex-1 relative">
             <input v-model="searchTag" @keyup.enter="handleSearch" type="text"
               placeholder="أدخل تاج الكلان (مثال: #2PYCUY8RG)"
-              class="w-full px-5 py-4 rounded-xl border-2 border-slate-600 bg-slate-800/50 text-white placeholder-slate-500 font-semibold text-lg focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition-all backdrop-blur-sm" />
-            <div class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-600">
+              class="w-full px-5 py-4 rounded-xl border-2 border-sky-line bg-[#f3f9ff] text-ink placeholder-[#8aa3c2] font-semibold text-lg focus:border-royal-500 focus:bg-white focus:outline-none transition-all" />
+            <div class="absolute left-4 top-1/2 -translate-y-1/2 text-[#8aa3c2]">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                 stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -105,7 +105,7 @@
             </div>
           </div>
           <button @click="handleSearch" :disabled="loading"
-            class="px-8 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 disabled:from-slate-600 disabled:to-slate-600 text-white font-bold rounded-xl shadow-lg hover:shadow-indigo-500/25 transition-all transform hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:transform-none disabled:opacity-50 flex items-center gap-2">
+            class="btn-gold px-8 py-4 disabled:cursor-not-allowed">
             <svg v-if="!loading" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
               stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -123,7 +123,7 @@
         </div>
         <!-- Error Message -->
         <div v-if="error" class="mb-6 p-4 bg-red-500/10 border border-red-500/30 rounded-xl">
-          <p class="text-red-400 text-center font-semibold flex items-center justify-center gap-2">
+          <p class="text-red-700 text-center font-semibold flex items-center justify-center gap-2">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
               <path fill-rule="evenodd"
                 d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
@@ -133,9 +133,9 @@
           </p>
         </div>
         <!-- War Filter -->
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-6 border-t border-slate-700">
-          <label for="warFilter" class="font-bold text-lg text-slate-300 flex items-center gap-2">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-400" fill="none" viewBox="0 0 24 24"
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-6 border-t border-sky-line">
+          <label for="warFilter" class="font-bold text-lg text-ink flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-royal-600" fill="none" viewBox="0 0 24 24"
               stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
@@ -143,7 +143,7 @@
             عدد الحروب المحتسبة
           </label>
           <select v-model="warFilter" id="warFilter"
-            class="px-6 py-3 rounded-xl border-2 border-slate-600 bg-slate-800/50 text-white font-bold focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none cursor-pointer hover:bg-slate-700/50 transition-all backdrop-blur-sm">
+            class="px-6 py-3 rounded-xl border-2 border-sky-line bg-[#f3f9ff] text-ink font-bold focus:border-royal-500 focus:outline-none cursor-pointer hover:bg-white transition-all">
             <option :value="1">أول حرب فقط</option>
             <option :value="2">أول حربين</option>
             <option :value="3">أول 3 حروب</option>
@@ -158,8 +158,8 @@
   </section>
   <section v-if="stats.length" class="p-4 max-w-full overflow-x-auto" dir="rtl">
     <div class="flex items-center justify-between mb-6">
-      <h2 class="text-3xl font-extrabold text-gray-800 dark:text-gray-100">
-        📊 إحصائيات لاعبي الكلان: <span class="text-indigo-600">{{ clanName }}</span>
+      <h2 class="text-3xl font-extrabold text-ink">
+        📊 إحصائيات لاعبي الكلان: <span class="text-royal-600">{{ clanName }}</span>
       </h2>
       <!-- PDF Export Button -->
       <button @click="exportToPDF" :disabled="loading"
@@ -184,23 +184,23 @@
     <div v-if="mvpPlayer"
       class="mb-8 bg-gradient-to-r from-yellow-600 via-yellow-500 to-yellow-600 rounded-2xl p-1 shadow-2xl transform hover:scale-[1.01] transition-all duration-500">
       <div
-        class="bg-gray-900 rounded-xl p-6 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+        class="bg-white rounded-xl p-6 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
         <div class="absolute top-0 right-0 w-32 h-32 bg-yellow-500 blur-[60px] opacity-20 rounded-full"></div>
         <div class="flex items-center gap-6 z-10">
           <div class="relative">
             <div class="absolute -top-6 -right-6 text-6xl animate-bounce">👑</div>
             <div
-              class="w-24 h-24 rounded-full border-4 border-yellow-400 shadow-[0_0_20px_rgba(250,204,21,0.5)] overflow-hidden bg-gray-800">
+              class="w-24 h-24 rounded-full border-4 border-yellow-400 shadow-[0_0_20px_rgba(250,204,21,0.5)] overflow-hidden bg-[#f3f9ff]">
               <img v-if="mvpPlayer.townhallLevel" :src="getTownhallImage(mvpPlayer.townhallLevel)"
                 class="w-full h-full object-contain p-2" />
             </div>
           </div>
           <div>
-            <h3 class="text-yellow-400 font-black text-3xl mb-1">أفضل لاعب</h3>
-            <p class="text-white text-2xl font-bold">{{ mvpPlayer.name }}</p>
+            <h3 class="text-[#b7791f] font-black text-3xl mb-1">أفضل لاعب</h3>
+            <p class="text-ink text-2xl font-bold">{{ mvpPlayer.name }}</p>
             <div class="flex items-center gap-2 mt-2">
               <span
-                class="bg-yellow-500/20 text-yellow-300 px-3 py-1 rounded-full text-sm font-bold border border-yellow-500/30">
+                class="bg-gold-300/50 text-gold-ink px-3 py-1 rounded-full text-sm font-bold border border-gold-500/40">
                 الفئة الأولى
               </span>
             </div>
@@ -208,13 +208,13 @@
         </div>
         <div class="flex gap-8 text-center z-10">
           <div>
-            <p class="text-gray-400 text-sm mb-1">النجوم</p>
-            <p class="text-red-400 text-xl font-black">{{ mvpPlayer.stats.totalDefenseStars }} / {{ mvpPlayer.stats.maxDefenseStars }}</p>
+            <p class="text-ink-soft text-sm mb-1">النجوم</p>
+            <p class="text-red-600 text-xl font-black">{{ mvpPlayer.stats.totalDefenseStars }} / {{ mvpPlayer.stats.maxDefenseStars }}</p>
           </div>
-          <div class="w-px bg-gray-700"></div>
+          <div class="w-px bg-sky-line"></div>
           <div>
-            <p class="text-gray-400 text-sm mb-1">الدمار</p>
-            <p class="text-orange-400 text-xl font-black">{{ mvpPlayer.stats.totalDefenseDest.toFixed(0) }}%</p>
+            <p class="text-ink-soft text-sm mb-1">الدمار</p>
+            <p class="text-orange-600 text-xl font-black">{{ mvpPlayer.stats.totalDefenseDest.toFixed(0) }}%</p>
           </div>
         </div>
       </div>
@@ -246,40 +246,40 @@
         <div class="flex gap-2 text-xs border-t border-slate-700 pt-3">
           <div class="flex-1 text-center">
             <p class="text-slate-400 text-xs mb-1">هجوم</p>
-            <p class="text-green-400 text-lg font-black">{{ player.stats.attackScore.toFixed(0) }}</p>
+            <p class="text-green-600 text-lg font-black">{{ player.stats.attackScore.toFixed(0) }}</p>
           </div>
           <div class="w-px bg-slate-700"></div>
           <div class="flex-1 text-center">
             <p class="text-slate-400 text-xs mb-1">دفاع</p>
-            <p class="text-blue-400 text-lg font-black">{{ player.stats.defenseScore.toFixed(0) }}</p>
+            <p class="text-blue-600 text-lg font-black">{{ player.stats.defenseScore.toFixed(0) }}</p>
           </div>
         </div>
       </div>
     </div> -->
     <div class="flex justify-center mb-8">
       <button @click="exportFullWarBreakdownPDF" :disabled="loading"
-        class="overflow-hidden rounded-2xl border border-slate-800 shadow-2xl bg-[#0f172a] px-8 py-3 text-white font-bold hover:bg-slate-800 transition-all transform hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
+        class="btn-blue px-8 py-3 disabled:cursor-not-allowed">
         تفاصيل الحروب كاملة (هجوم | دفاع)
       </button>
     </div>
     <!-- War Breakdown Table (STRICT UI) -->
-    <div class="overflow-hidden rounded-2xl border border-slate-800 shadow-2xl bg-[#0f172a]">
+    <div class="overflow-hidden card-game">
       <table class="w-full text-sm border-collapse">
         <thead
-          class="bg-[#020617] text-slate-400 uppercase text-[11px] font-bold tracking-wider sticky top-0 z-30 shadow-lg">
+          class="bg-[#eef6ff] text-ink-soft uppercase text-[11px] font-bold tracking-wider sticky top-0 z-30 shadow-lg">
           <tr>
             <th
-              class="sticky right-0 z-50 bg-[#020617] p-4 text-right min-w-[220px] border-b border-slate-800/80 shadow-[4px_0_24px_rgba(0,0,0,0.4)] backdrop-blur-md">
+              class="sticky right-0 z-50 bg-[#eef6ff] p-4 text-right min-w-[220px] border-b border-sky-line shadow-[4px_0_16px_rgba(23,74,150,0.08)] backdrop-blur-md">
               <div class="flex items-center gap-2">
-                <span class="text-indigo-400">#</span>
+                <span class="text-royal-600">#</span>
                 <span>اللاعب</span>
               </div>
             </th>
             <th v-for="i in warFilter" :key="i"
-              class="p-4 text-center min-w-[160px] border-b border-l border-slate-800/80 bg-[#020617]/95 backdrop-blur-md">
+              class="p-4 text-center min-w-[160px] border-b border-l border-sky-line bg-[#eef6ff] backdrop-blur-md">
               <div class="flex flex-col gap-1">
-                <span class="text-slate-300">الحرب {{ i }}</span>
-                <span class="text-[10px] text-slate-600 font-normal">هجوم | دفاع</span>
+                <span class="text-ink">الحرب {{ i }}</span>
+                <span class="text-[10px] text-ink-soft font-normal">هجوم | دفاع</span>
               </div>
             </th>
             <!-- <th
@@ -287,55 +287,55 @@
               مجموع الهجوم
             </th>
             <th
-              class="p-4 text-center min-w-[140px] bg-red-950/20 border-b border-l border-slate-800/80 text-red-400 backdrop-blur-sm">
+              class="p-4 text-center min-w-[140px] bg-red-950/20 border-b border-l border-slate-800/80 text-red-600 backdrop-blur-sm">
               مجموع الدفاع
             </th>
             <th
-              class="p-4 text-center min-w-[120px] bg-indigo-500/10 border-b border-l border-slate-800/80 text-indigo-400 backdrop-blur-sm">
+              class="p-4 text-center min-w-[120px] bg-indigo-500/10 border-b border-l border-slate-800/80 text-royal-600 backdrop-blur-sm">
               الرقم الفيصل
             </th> -->
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-800/60">
+        <tbody class="divide-y divide-sky-line">
           <tr v-for="(player, idx) in sortedByScore" :key="player.tag || player.name"
-            class="group hover:bg-slate-800/30 transition-all duration-200">
+            class="group hover:bg-[#f7fbff] transition-all duration-200">
             <td
-              class="sticky right-0 z-40 bg-[#0f172a] group-hover:bg-[#1e293b] transition-colors p-3 border-l border-slate-800/80 shadow-[4px_0_24px_rgba(0,0,0,0.4)]">
+              class="sticky right-0 z-40 bg-white group-hover:bg-[#f3f9ff] transition-colors p-3 border-l border-sky-line shadow-[4px_0_16px_rgba(23,74,150,0.08)]">
               <div class="flex items-center gap-3">
-                <span class="text-slate-600 font-mono text-xs w-4">{{ idx + 1 }}</span>
+                <span class="text-ink-soft font-mono text-xs w-4">{{ idx + 1 }}</span>
                 <div class="relative w-11 h-11 shrink-0 transition-transform group-hover:scale-105 duration-300">
                   <img v-if="player.townhallLevel" :src="getTownhallImage(player.townhallLevel)"
                     class="w-full h-full object-contain drop-shadow-lg filter brightness-110" alt="التاون هول">
                   <div v-else
-                    class="w-full h-full bg-slate-800 rounded-full flex items-center justify-center text-xs border border-slate-700">
+                    class="w-full h-full bg-[#e3f1ff] rounded-full flex items-center justify-center text-xs border border-sky-line">
                     ?</div>
 
                   <span
-                    class="absolute -bottom-1.5 -right-1.5 bg-slate-900 text-[10px] font-bold text-white px-1.5 py-0.5 rounded border border-slate-700 shadow-sm">
+                    class="absolute -bottom-1.5 -right-1.5 bg-royal-600 text-[10px] font-bold text-white px-1.5 py-0.5 rounded border border-white shadow-sm">
                     {{ player.townhallLevel || '-' }}
                   </span>
                 </div>
                 <div class="flex flex-col items-center gap-0.5 w-14 shrink-0">
-                  <img :src="player.clanBadge" class="w-6 h-6 rounded-full border border-slate-700 shadow-sm" alt="شعار الكلان" />
-                  <span class="text-[8px] text-slate-400 font-bold text-center truncate w-full" :title="player.clanName">{{ player.clanName }}</span>
+                  <img :src="player.clanBadge" class="w-6 h-6 rounded-full border border-sky-line shadow-sm" alt="شعار الكلان" />
+                  <span class="text-[8px] text-ink-soft font-bold text-center truncate w-full" :title="player.clanName">{{ player.clanName }}</span>
                 </div>
                 <div class="flex flex-col gap-0.5">
-                  <span class="font-bold text-slate-200 truncate max-w-[130px] group-hover:text-white transition-colors"
+                  <span class="font-bold text-ink truncate max-w-[130px] group-hover:text-royal-600 transition-colors"
                     :title="player.name">{{ player.name }}</span>
                   <div class="flex flex-col gap-0">
-                    <span class="text-[9px] text-indigo-400 font-bold">لعب {{ player.stats.warsPlayed }} حروب</span>
-                    <span class="text-[9px]" :class="player.stats.hasPhantomDefense ? 'text-yellow-400 font-extrabold' : 'text-red-400'">النجوم: {{ player.stats.totalDefenseStars }} / {{
+                    <span class="text-[9px] text-royal-600 font-bold">لعب {{ player.stats.warsPlayed }} حروب</span>
+                    <span class="text-[9px]" :class="player.stats.hasPhantomDefense ? 'text-[#b7791f] font-extrabold' : 'text-red-600'">النجوم: {{ player.stats.totalDefenseStars }} / {{
                       player.stats.maxDefenseStars }}</span>
-                    <span class="text-[9px]" :class="player.stats.hasPhantomDefense ? 'text-yellow-400 font-extrabold' : 'text-orange-400'">الدمار: {{ player.stats.totalDefenseDest.toFixed(0) }}% / {{
+                    <span class="text-[9px]" :class="player.stats.hasPhantomDefense ? 'text-[#b7791f] font-extrabold' : 'text-orange-600'">الدمار: {{ player.stats.totalDefenseDest.toFixed(0) }}% / {{
                       player.stats.maxDefenseDest }}%</span>
                   </div>
                 </div>
               </div>
             </td>
             <td v-for="(war, idx) in player.wars.slice(0, warFilter)" :key="idx"
-              class="p-2 border-l border-slate-800/60 align-top bg-slate-900/20 group-hover:bg-slate-800/20 transition-colors">
+              class="p-2 border-l border-sky-line align-top bg-white group-hover:bg-[#f7fbff] transition-colors">
               <div v-if="!war.inRoster" class="h-full flex items-center justify-center">
-                <span class="text-[10px] text-slate-700 bg-slate-900/50 px-2 py-1 rounded-full border border-slate-800">
+                <span class="text-[10px] text-ink-soft bg-[#f3f9ff] px-2 py-1 rounded-full border border-sky-line">
                   {{ war.hasWar ? 'لم يشارك' : '-' }}
                 </span>
               </div>
@@ -344,7 +344,7 @@
                 <div class="flex-1 flex flex-col items-center gap-1.5 min-w-[60px]">
                   <div class="flex gap-0.5 filter drop-shadow-sm">
                     <svg v-for="s in 3" :key="s" class="w-3.5 h-3.5 transition-all duration-300"
-                      :class="s <= war.attackStars ? 'text-yellow-400 fill-current scale-110' : 'text-slate-800'"
+                      :class="s <= war.attackStars ? 'text-gold-500 fill-current scale-110' : 'text-[#d3e6f8]'"
                       viewBox="0 0 24 24">
                       <path
                         d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
@@ -352,33 +352,33 @@
                   </div>
                   <div class="flex items-center gap-1">
                     <span class="text-xs font-bold font-mono"
-                      :class="war.attackDestruction === 100 ? 'text-green-400' : 'text-slate-400'">
+                      :class="war.attackDestruction === 100 ? 'text-green-600' : 'text-ink-soft'">
                       {{ war.attackDestruction }}%
                     </span>
                   </div>
                   <div v-if="war.attackedTHs && war.attackedTHs.length" class="flex gap-1 flex-wrap justify-center mt-auto">
                     <span v-for="(th, ti) in war.attackedTHs" :key="ti"
-                      class="text-[9px] font-bold bg-indigo-500/10 text-indigo-400 px-1.5 py-0.5 rounded border border-indigo-500/20">
+                      class="text-[9px] font-bold bg-indigo-500/10 text-royal-600 px-1.5 py-0.5 rounded border border-indigo-500/20">
                       تاون {{ th }}
                     </span>
                   </div>
                 </div>
-                <div class="w-px h-12 bg-gradient-to-b from-transparent via-slate-700 to-transparent"></div>
+                <div class="w-px h-12 bg-gradient-to-b from-transparent via-[#b9d6f3] to-transparent"></div>
                 <!-- Defense Column -->
                 <div class="flex-1 flex flex-col items-center gap-1.5 min-w-[60px]">
                   <div v-if="war.defenseStars !== null" class="flex gap-0.5 filter drop-shadow-sm">
                     <svg v-for="s in 3" :key="s" class="w-3.5 h-3.5 transition-all duration-300"
-                      :class="s <= war.defenseStars ? 'text-red-500 fill-current scale-110' : 'text-slate-800'"
+                      :class="s <= war.defenseStars ? 'text-red-500 fill-current scale-110' : 'text-[#d3e6f8]'"
                       viewBox="0 0 24 24">
                       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                     </svg>
                   </div>
-                  <span v-else class="text-slate-700 text-xs">-</span>
-                  <span v-if="war.defenseDestruction !== null" class="text-xs font-mono text-slate-500 font-medium">
+                  <span v-else class="text-ink-soft text-xs">-</span>
+                  <span v-if="war.defenseDestruction !== null" class="text-xs font-mono text-ink-soft font-medium">
                     {{ war.defenseDestruction }}%
                   </span>
                   <span v-if="war.attackerTH"
-                    class="text-[9px] font-bold bg-red-500/10 text-red-400 px-1.5 py-0.5 rounded border border-red-500/20 mt-auto">
+                    class="text-[9px] font-bold bg-red-500/10 text-red-600 px-1.5 py-0.5 rounded border border-red-500/20 mt-auto">
                     تاون {{ war.attackerTH }}
                   </span>
                 </div>
@@ -406,7 +406,7 @@
               class="p-3 bg-red-950/10 border-l border-slate-800/60 text-center relative overflow-hidden group-hover:bg-red-950/20 transition-colors">
               <div class="flex flex-col items-center justify-center gap-2 relative z-10">
                 <div class="flex items-baseline gap-1">
-                  <span class="text-lg font-black text-red-400 drop-shadow-sm">{{ player.stats.totalDefenseStars
+                  <span class="text-lg font-black text-red-600 drop-shadow-sm">{{ player.stats.totalDefenseStars
                   }}</span>
                   <span class="text-slate-600 text-[10px] font-bold">/ {{ player.stats.maxDefenseStars }}</span>
                 </div>
@@ -433,13 +433,12 @@
     </div>
   </section>
   <section
-    class="mt-8  bg-gradient-to-br from-indigo-900 via-purple-900 to-blue-900 rounded-2xl max-w-full overflow-x-auto shadow-2xl border-4 border-yellow-500"
+    class="mt-8 p-4 card-game !border-2 !border-gold-400 max-w-full overflow-x-auto"
     style="direction: rtl;">
     <!-- أقوى هجوم - Full Width -->
-    <div class="bg-gradient-to-br from-green-800 to-green-900 rounded-xl shadow-2xl p-6 border-4 border-green-500 mb-8">
-      <h3 class="text-3xl font-black mb-6 text-yellow-400 flex items-center gap-3"
-        style="text-shadow: 2px 2px 4px rgba(0,0,0,0.8)">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-green-400" fill="none" viewBox="0 0 24 24"
+    <div class="bg-white rounded-xl p-6 border-2 border-green-200 border-t-8 !border-t-green-500 mb-8">
+      <h3 class="text-3xl font-black mb-6 text-ink flex items-center gap-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-green-600" fill="none" viewBox="0 0 24 24"
           stroke="currentColor" stroke-width="3">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
         </svg>
@@ -586,23 +585,22 @@
       <!-- Rest of Rankings -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div v-for="(player, index) in sortedAttack.slice(3)" :key="'att-' + player.name"
-          class="bg-black flex  items-center justify-between bg-opacity-40 rounded-lg p-5 hover:bg-opacity-60 transition-all border-2 border-green-600 hover:border-yellow-400">
+          class="bg-[#f7fdf8] flex items-center justify-between rounded-lg p-5 transition-all border-2 border-green-200 hover:border-gold-400">
           <div style="flex:0.4;" class="flex items-center gap-3 mb-3">
             <span
               class="text-2xl font-black text-yellow-400 bg-green-700 rounded-lg w-12 h-12 flex items-center justify-center shadow-lg">
               {{ index + 4 }}
             </span>
             <div class="flex-1 flex flex-col">
-              <span class="font-bold text-white text-lg leading-tight mb-1">{{ player.name }}</span>
+              <span class="font-bold text-ink text-lg leading-tight mb-1">{{ player.name }}</span>
               <span
-                class="text-xs text-gray-200 font-bold flex items-center gap-1.5 bg-gray-800/80 px-2 py-1 rounded w-fit border border-gray-600 shadow-sm">
+                class="text-xs text-ink-soft font-bold flex items-center gap-1.5 bg-white px-2 py-1 rounded w-fit border border-sky-line shadow-sm">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-yellow-500" viewBox="0 0 20 20"
                   fill="currentColor">
                   <path
                     d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838l-2.727 1.17 2.727 1.17a1 1 0 10.788-1.838l-2.25-1.125a3.01 3.01 0 00-.356.257l-2.641 1.131 2.641 1.131a3.01 3.01 0 00.356.257L12 9.051l2.641 1.131a3.01 3.01 0 00.356-.257l4-1.714a1 1 0 11.788 1.838l-7 3a1 1 0 01-.788 0l-7-3a1 1 0 010-1.838l2.727-1.17-2.727-1.17a1 1 0 010-1.838l7-3z" />
                 </svg>
-                <span class="text-yellow-400">{{ player.warsPlayed }}</span> <span
-                  class="text-gray-400 font-normal">/</span> {{ warFilter }}
+                <span class="text-[#b7791f]">{{ player.warsPlayed }}</span> <span class="text-ink-soft font-normal">/</span> {{ warFilter }}
               </span>
             </div>
           </div>
@@ -610,16 +608,16 @@
             <!-- Stars Progress -->
             <div class="mb-2">
               <div class="flex justify-between items-center mb-1">
-                <span class="text-yellow-300 text-sm font-semibold flex items-center gap-1">
+                <span class="text-[#b7791f] text-sm font-semibold flex items-center gap-1">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                     <path
                       d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.957a1 1 0 00.95.69h4.158c.969 0 1.371 1.24.588 1.81l-3.37 2.455a1 1 0 00-.364 1.118l1.287 3.957c.3.921-.755 1.688-1.54 1.118L10 13.347l-3.37 2.455c-.784.57-1.838-.197-1.539-1.118l1.287-3.957a1 1 0 00-.364-1.118L3.644 9.384c-.783-.57-.38-1.81.588-1.81h4.158a1 1 0 00.95-.69l1.286-3.957z" />
                   </svg>
                   النجوم
                 </span>
-                <span class="text-white font-bold text-sm">{{ player.attackStarsSum }} / {{ warFilter * 3 }}</span>
+                <span class="text-ink font-bold text-sm">{{ player.attackStarsSum }} / {{ warFilter * 3 }}</span>
               </div>
-              <div class="w-full bg-gray-700 rounded-full h-3 overflow-hidden">
+              <div class="w-full bg-[#e3f1ff] rounded-full h-3 overflow-hidden">
                 <div
                   class="bg-gradient-to-r from-yellow-400 to-yellow-600 h-3 rounded-full transition-all duration-500 shadow-lg"
                   :style="{ width: `${(player.attackStarsSum / (warFilter * 3)) * 100}%` }"></div>
@@ -628,11 +626,11 @@
             <!-- Destruction Progress -->
             <div>
               <div class="flex justify-between items-center mb-1">
-                <span class="text-green-300 text-sm font-semibold">💥 التدمير</span>
-                <span class="text-white font-bold text-sm">{{ player.attackDestructionSum.toFixed(1) }}% / {{ warFilter
+                <span class="text-green-700 text-sm font-semibold">💥 التدمير</span>
+                <span class="text-ink font-bold text-sm">{{ player.attackDestructionSum.toFixed(1) }}% / {{ warFilter
                   * 100 }}%</span>
               </div>
-              <div class="w-full bg-gray-700 rounded-full h-3 overflow-hidden">
+              <div class="w-full bg-[#e3f1ff] rounded-full h-3 overflow-hidden">
                 <div
                   class="bg-gradient-to-r from-green-400 to-green-600 h-3 rounded-full transition-all duration-500 shadow-lg"
                   :style="{ width: `${(player.attackDestructionSum / (warFilter * 100)) * 100}%` }"></div>
@@ -640,7 +638,7 @@
             </div>
           </div>
           <button @click.stop="deletePlayer(player.name)"
-            class="text-red-500 hover:text-red-400 p-2 transition-colors self-center" title="حذف اللاعب">
+            class="text-red-500 hover:text-red-600 p-2 transition-colors self-center" title="حذف اللاعب">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
               stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -651,10 +649,9 @@
       </div>
     </div>
     <!-- أقوى دفاع - Full Width -->
-    <div class="bg-gradient-to-br from-blue-800 to-blue-900 rounded-xl shadow-2xl p-6 border-4 border-blue-500">
-      <h3 class="text-3xl font-black mb-6 text-yellow-400 flex items-center gap-3"
-        style="text-shadow: 2px 2px 4px rgba(0,0,0,0.8)">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-400" fill="none" viewBox="0 0 24 24"
+    <div class="bg-white rounded-xl p-6 border-2 border-sky-line border-t-8 !border-t-royal-500">
+      <h3 class="text-3xl font-black mb-6 text-ink flex items-center gap-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24"
           stroke="currentColor" stroke-width="3">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3" />
         </svg>
@@ -690,7 +687,7 @@
                     <path
                       d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.957a1 1 0 00.95.69h4.158c.969 0 1.371 1.24.588 1.81l-3.37 2.455a1 1 0 00-.364 1.118l1.287 3.957c.3.921-.755 1.688-1.54 1.118L10 13.347l-3.37 2.455c-.784.57-1.838-.197-1.539-1.118l1.287-3.957a1 1 0 00-.364-1.118L3.644 9.384c-.783-.57-.38-1.81.588-1.81h4.158a1 1 0 00.95-.69l1.286-3.957z" />
                   </svg>
-                  <span :class="sortedDefense[0].hasPhantomDefense ? 'text-yellow-400 font-extrabold' : ''">{{ sortedDefense[0].defenseStarsSum }} / {{ sortedDefense[0].warsPlayed * 3 }}</span>
+                  <span :class="sortedDefense[0].hasPhantomDefense ? 'text-[#b7791f] font-extrabold' : ''">{{ sortedDefense[0].defenseStarsSum }} / {{ sortedDefense[0].warsPlayed * 3 }}</span>
                 </p>
                 <p class="text-sm" :class="sortedDefense[0].hasPhantomDefense ? 'text-yellow-400 font-bold' : 'text-blue-200'">💥 {{ sortedDefense[0].defenseDestructionSum.toFixed(1) }}% / {{
                   warFilter * 100 }}%</p>
@@ -735,7 +732,7 @@
                     <path
                       d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.957a1 1 0 00.95.69h4.158c.969 0 1.371 1.24.588 1.81l-3.37 2.455a1 1 0 00-.364 1.118l1.287 3.957c.3.921-.755 1.688-1.54 1.118L10 13.347l-3.37 2.455c-.784.57-1.838-.197-1.539-1.118l1.287-3.957a1 1 0 00-.364-1.118L3.644 9.384c-.783-.57-.38-1.81.588-1.81h4.158a1 1 0 00.95-.69l1.286-3.957z" />
                   </svg>
-                  <span :class="sortedDefense[1].hasPhantomDefense ? 'text-yellow-400 font-extrabold' : ''">{{ sortedDefense[1].defenseStarsSum }} / {{ sortedDefense[1].warsPlayed * 3 }}</span>
+                  <span :class="sortedDefense[1].hasPhantomDefense ? 'text-[#b7791f] font-extrabold' : ''">{{ sortedDefense[1].defenseStarsSum }} / {{ sortedDefense[1].warsPlayed * 3 }}</span>
                 </p>
                 <p class="text-sm" :class="sortedDefense[1].hasPhantomDefense ? 'text-yellow-400 font-bold' : 'text-blue-200'">💥 {{ sortedDefense[1].defenseDestructionSum.toFixed(1) }}% / {{
                   warFilter * 100 }}%</p>
@@ -780,7 +777,7 @@
                     <path
                       d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.957a1 1 0 00.95.69h4.158c.969 0 1.371 1.24.588 1.81l-3.37 2.455a1 1 0 00-.364 1.118l1.287 3.957c.3.921-.755 1.688-1.54 1.118L10 13.347l-3.37 2.455c-.784.57-1.838-.197-1.539-1.118l1.287-3.957a1 1 0 00-.364-1.118L3.644 9.384c-.783-.57-.38-1.81.588-1.81h4.158a1 1 0 00.95-.69l1.286-3.957z" />
                   </svg>
-                  <span :class="sortedDefense[2].hasPhantomDefense ? 'text-yellow-400 font-extrabold' : ''">{{ sortedDefense[2].defenseStarsSum }} / {{ sortedDefense[2].warsPlayed * 3 }}</span>
+                  <span :class="sortedDefense[2].hasPhantomDefense ? 'text-[#b7791f] font-extrabold' : ''">{{ sortedDefense[2].defenseStarsSum }} / {{ sortedDefense[2].warsPlayed * 3 }}</span>
                 </p>
                 <p class="text-sm" :class="sortedDefense[2].hasPhantomDefense ? 'text-yellow-400 font-bold' : 'text-blue-200'">💥 {{ sortedDefense[2].defenseDestructionSum.toFixed(1) }}% / {{
                   warFilter * 100 }}%</p>
@@ -801,23 +798,22 @@
       <!-- Rest of Rankings -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div v-for="(player, index) in sortedDefense.slice(3)" :key="'def-' + player.name"
-          class="bg-black flex items-center justify-between bg-opacity-40 rounded-lg p-5 hover:bg-opacity-60 transition-all border-2 border-blue-600 hover:border-yellow-400">
+          class="bg-[#f7fbff] flex items-center justify-between rounded-lg p-5 transition-all border-2 border-sky-line hover:border-gold-400">
           <div style="flex:0.4;" class="flex items-center gap-3 mb-3">
             <span
               class="text-2xl font-black text-yellow-400 bg-blue-700 rounded-lg w-12 h-12 flex items-center justify-center shadow-lg">
               {{ index + 4 }}
             </span>
             <div class="flex-1 flex flex-col">
-              <span class="font-bold text-white text-lg leading-tight mb-1">{{ player.name }}</span>
+              <span class="font-bold text-ink text-lg leading-tight mb-1">{{ player.name }}</span>
               <span
-                class="text-xs text-gray-200 font-bold flex items-center gap-1.5 bg-gray-800/80 px-2 py-1 rounded w-fit border border-gray-600 shadow-sm">
+                class="text-xs text-ink-soft font-bold flex items-center gap-1.5 bg-white px-2 py-1 rounded w-fit border border-sky-line shadow-sm">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-yellow-500" viewBox="0 0 20 20"
                   fill="currentColor">
                   <path
                     d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838l-2.727 1.17 2.727 1.17a1 1 0 10.788-1.838l-2.25-1.125a3.01 3.01 0 00-.356.257l-2.641 1.131 2.641 1.131a3.01 3.01 0 00.356.257L12 9.051l2.641 1.131a3.01 3.01 0 00.356-.257l4-1.714a1 1 0 11.788 1.838l-7 3a1 1 0 01-.788 0l-7-3a1 1 0 010-1.838l2.727-1.17-2.727-1.17a1 1 0 010-1.838l7-3z" />
                 </svg>
-                <span class="text-yellow-400">{{ player.warsPlayed }}</span> <span
-                  class="text-gray-400 font-normal">/</span> {{ warFilter }}
+                <span class="text-[#b7791f]">{{ player.warsPlayed }}</span> <span class="text-ink-soft font-normal">/</span> {{ warFilter }}
               </span>
             </div>
           </div>
@@ -825,17 +821,17 @@
             <!-- Stars Progress -->
             <div class="mb-2">
               <div class="flex justify-between items-center mb-1">
-                <span class="text-yellow-300 text-sm font-semibold flex items-center gap-1">
+                <span class="text-[#b7791f] text-sm font-semibold flex items-center gap-1">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                     <path
                       d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.957a1 1 0 00.95.69h4.158c.969 0 1.371 1.24.588 1.81l-3.37 2.455a1 1 0 00-.364 1.118l1.287 3.957c.3.921-.755 1.688-1.54 1.118L10 13.347l-3.37 2.455c-.784.57-1.838-.197-1.539-1.118l1.287-3.957a1 1 0 00-.364-1.118L3.644 9.384c-.783-.57-.38-1.81.588-1.81h4.158a1 1 0 00.95-.69l1.286-3.957z" />
                   </svg>
                   النجوم
                 </span>
-                <span class="font-bold text-sm" :class="player.hasPhantomDefense ? 'text-yellow-400' : 'text-white'">{{ player.defenseStarsSum }} / {{ player.warsPlayed * 3
+                <span class="font-bold text-sm" :class="player.hasPhantomDefense ? 'text-[#b7791f]' : 'text-ink'">{{ player.defenseStarsSum }} / {{ player.warsPlayed * 3
                 }}</span>
               </div>
-              <div class="w-full bg-gray-700 rounded-full h-3 overflow-hidden">
+              <div class="w-full bg-[#e3f1ff] rounded-full h-3 overflow-hidden">
                 <div
                   class="bg-gradient-to-r from-yellow-400 to-yellow-600 h-3 rounded-full transition-all duration-500 shadow-lg"
                   :style="{ width: `${(player.defenseStarsSum / (player.warsPlayed * 3)) * 100}%` }"></div>
@@ -844,11 +840,11 @@
             <!-- Destruction Progress -->
             <div>
               <div class="flex justify-between items-center mb-1">
-                <span class="text-blue-300 text-sm font-semibold">💥 التدمير</span>
-                <span class="font-bold text-sm" :class="player.hasPhantomDefense ? 'text-yellow-400' : 'text-white'">{{ player.defenseDestructionSum.toFixed(1) }}% / {{ warFilter
+                <span class="text-royal-600 text-sm font-semibold">💥 التدمير</span>
+                <span class="font-bold text-sm" :class="player.hasPhantomDefense ? 'text-[#b7791f]' : 'text-ink'">{{ player.defenseDestructionSum.toFixed(1) }}% / {{ warFilter
                   * 100 }}%</span>
               </div>
-              <div class="w-full bg-gray-700 rounded-full h-3 overflow-hidden">
+              <div class="w-full bg-[#e3f1ff] rounded-full h-3 overflow-hidden">
                 <div
                   class="bg-gradient-to-r from-blue-400 to-blue-600 h-3 rounded-full transition-all duration-500 shadow-lg"
                   :style="{ width: `${(player.defenseDestructionSum / (warFilter * 100)) * 100}%` }"></div>
@@ -856,7 +852,7 @@
             </div>
           </div>
           <button @click.stop="deletePlayer(player.name)"
-            class="text-red-500 hover:text-red-400 p-2 transition-colors self-center" title="حذف اللاعب">
+            class="text-red-500 hover:text-red-600 p-2 transition-colors self-center" title="حذف اللاعب">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
               stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -869,10 +865,9 @@
   </section>
   <!-- Custom PDF Export Section with Member Selection -->
   <section v-if="stats.length"
-    class="mt-8 p-6 bg-gradient-to-br from-yellow-600 to-yellow-800 rounded-xl border-4 border-yellow-400 shadow-2xl max-w-full overflow-x-auto"
+    class="mt-8 p-6 card-game !border-2 !border-gold-400 max-w-full overflow-x-auto"
     style="direction: rtl;">
-    <h2 class="text-3xl font-black mb-6 text-yellow-400 flex items-center gap-3"
-      style="text-shadow: 2px 2px 4px rgba(0,0,0,0.8)">
+    <h2 class="text-3xl font-black mb-6 text-ink flex items-center gap-3">
       <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"
         stroke-width="3">
         <path stroke-linecap="round" stroke-linejoin="round"
@@ -880,12 +875,12 @@
       </svg>
       ⚔️ اقوي هجوم واقوي دفاع 🛡️
     </h2>
-    <p class="text-white text-lg mb-6 bg-black bg-opacity-30 rounded-lg p-4">
+    <p class="text-ink-soft text-lg mb-6 bg-[#f3f9ff] border border-sky-line rounded-lg p-4">
       اختر اللاعبين من قسم الهجوم أو الدفاع لتصدير تقرير PDF مخصص
     </p>
     <!-- Attack Selection -->
     <div class="mb-8">
-      <h3 class="text-2xl font-black mb-4 text-green-400 flex items-center gap-2">
+      <h3 class="text-2xl font-black mb-4 text-green-600 flex items-center gap-2">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
           stroke-width="3">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
@@ -900,8 +895,8 @@
           @click="toggleAttackSelection(player.name)"
           class="relative cursor-pointer bg-gradient-to-br rounded-xl p-4 border-4 shadow-xl transform transition-all duration-300"
           :class="selectedAttackMembers.has(player.name)
-            ? 'from-green-600 to-green-800 border-yellow-400 scale-105 shadow-2xl'
-            : 'from-gray-700 to-gray-900 border-green-600 hover:scale-102 hover:border-yellow-400'">
+            ? 'from-[#fff4cc] to-[#ffefb8] border-gold-500 scale-105 shadow-lg'
+            : 'from-white to-[#f7fdf8] border-green-200 hover:border-gold-400'">
           <!-- Selection Checkmark -->
           <div v-if="selectedAttackMembers.has(player.name)"
             class="absolute -top-2 -right-2 bg-yellow-400 rounded-full p-2 shadow-lg animate-bounce">
@@ -916,10 +911,10 @@
               {{ index + 1 }}
             </span>
             <div class="flex-1">
-              <h4 class="font-bold text-white text-lg truncate">{{ player.name }}</h4>
+              <h4 class="font-bold text-ink text-lg truncate">{{ player.name }}</h4>
               <div class="flex items-center gap-2 mt-1">
-                <span class="text-xs text-yellow-300">⭐ {{ player.attackStarsSum }} نجمة</span>
-                <span class="text-xs text-green-300">💥 {{ player.attackDestructionSum.toFixed(1) }}%</span>
+                <span class="text-xs text-[#b7791f]">⭐ {{ player.attackStarsSum }} نجمة</span>
+                <span class="text-xs text-green-700">💥 {{ player.attackDestructionSum.toFixed(1) }}%</span>
               </div>
             </div>
           </div>
@@ -928,7 +923,7 @@
     </div>
     <!-- Defense Selection -->
     <div class="mb-8">
-      <h3 class="text-2xl font-black mb-4 text-blue-400 flex items-center gap-2">
+      <h3 class="text-2xl font-black mb-4 text-blue-600 flex items-center gap-2">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
           stroke-width="3">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
@@ -943,8 +938,8 @@
           @click="toggleDefenseSelection(player.name)"
           class="relative cursor-pointer bg-gradient-to-br rounded-xl p-4 border-4 shadow-xl transform transition-all duration-300"
           :class="selectedDefenseMembers.has(player.name)
-            ? 'from-blue-600 to-blue-800 border-yellow-400 scale-105 shadow-2xl'
-            : 'from-gray-700 to-gray-900 border-blue-600 hover:scale-102 hover:border-yellow-400'">
+            ? 'from-[#fff4cc] to-[#ffefb8] border-gold-500 scale-105 shadow-lg'
+            : 'from-white to-[#f7fbff] border-sky-line hover:border-gold-400'">
           <!-- Selection Checkmark -->
           <div v-if="selectedDefenseMembers.has(player.name)"
             class="absolute -top-2 -right-2 bg-yellow-400 rounded-full p-2 shadow-lg animate-bounce">
@@ -959,10 +954,10 @@
               {{ index + 1 }}
             </span>
             <div class="flex-1">
-              <h4 class="font-bold text-white text-lg truncate">{{ player.name }}</h4>
+              <h4 class="font-bold text-ink text-lg truncate">{{ player.name }}</h4>
               <div class="flex items-center gap-2 mt-1">
-                <span class="text-xs text-yellow-300">⭐ {{ player.defenseStarsSum }} نجمة</span>
-                <span class="text-xs text-blue-300">💥 {{ player.defenseDestructionSum.toFixed(1) }}%</span>
+                <span class="text-xs text-[#b7791f]">⭐ {{ player.defenseStarsSum }} نجمة</span>
+                <span class="text-xs text-royal-600">💥 {{ player.defenseDestructionSum.toFixed(1) }}%</span>
               </div>
             </div>
           </div>
@@ -972,7 +967,7 @@
     <!-- Export Button -->
     <div class="flex justify-center">
       <button @click="exportSelectedMembersPDF" :disabled="totalSelectedMembers === 0 || loading"
-        class="px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 disabled:from-gray-600 disabled:to-gray-600 text-white font-bold rounded-xl shadow-lg hover:shadow-purple-500/25 transition-all transform hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 flex items-center gap-3 text-xl">
+        class="btn-gold px-8 py-4 text-lg disabled:cursor-not-allowed">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
           stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round"
