@@ -405,17 +405,28 @@
     </div>
   </section>
   <section v-if="stats.length"
-    class="p-4 md:p-6 card-game !border-2 !border-gold-400"
+    ref="rankingsRef" class="table-bleed p-4 md:p-6 card-game !border-2 !border-gold-400"
     style="direction: rtl;">
+    <!-- Save both sections as one image -->
+    <div data-no-capture class="mb-4 flex justify-end">
+      <button type="button" data-no-capture class="btn-blue px-4 py-2 text-sm" :disabled="!!savingImage" @click="saveImage('both')">
+        📷 {{ savingImage === 'both' ? 'جاري الحفظ...' : 'صورة للقسمين' }}
+      </button>
+    </div>
     <!-- أقوى هجوم - Full Width -->
-    <div class="bg-white rounded-xl p-6 border-2 border-green-200 border-t-8 !border-t-green-500 mb-8">
-      <h3 class="text-3xl font-black mb-6 text-ink flex items-center gap-3">
+    <div ref="attackRef" class="bg-white rounded-xl p-6 border-2 border-green-200 border-t-8 !border-t-green-500 mb-8">
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <h3 class="text-3xl font-black text-ink flex items-center gap-3">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-green-600" fill="none" viewBox="0 0 24 24"
           stroke="currentColor" stroke-width="3">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
         </svg>
         ⚔️ أقوى هجوم
       </h3>
+        <button type="button" data-no-capture class="btn-blue px-4 py-2 text-sm" :disabled="!!savingImage" @click="saveImage('attack')">
+          📷 {{ savingImage === 'attack' ? 'جاري الحفظ...' : 'حفظ كصورة' }}
+        </button>
+      </div>
       <!-- Top 3 - Podium Style -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
         <!-- 1st Place -->
@@ -431,7 +442,7 @@
                 <span class="text-4xl font-black text-white">1</span>
                 <button @click.stop="deletePlayer(sortedAttack[0].name)"
                   class="absolute -right-2 -top-2 bg-red-500 hover:bg-red-600 text-white p-1 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                  title="حذف اللاعب">
+                  data-no-capture title="حذف اللاعب">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -476,7 +487,7 @@
                 <span class="text-4xl font-black text-white">2</span>
                 <button @click.stop="deletePlayer(sortedAttack[1].name)"
                   class="absolute -right-2 -top-2 bg-red-500 hover:bg-red-600 text-white p-1 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                  title="حذف اللاعب">
+                  data-no-capture title="حذف اللاعب">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -521,7 +532,7 @@
                 <span class="text-4xl font-black text-white">3</span>
                 <button @click.stop="deletePlayer(sortedAttack[2].name)"
                   class="absolute -right-2 -top-2 bg-red-500 hover:bg-red-600 text-white p-1 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                  title="حذف اللاعب">
+                  data-no-capture title="حذف اللاعب">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -555,10 +566,10 @@
         </div>
       </div>
       <!-- Rest of Rankings -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div v-for="(player, index) in sortedAttack.slice(3)" :key="'att-' + player.name"
-          class="bg-[#f7fdf8] flex items-center justify-between rounded-lg p-5 transition-all border-2 border-green-200 hover:border-gold-400">
-          <div style="flex:0.4;" class="flex items-center gap-3 mb-3">
+          class="relative bg-[#f7fdf8] flex flex-col gap-3 rounded-lg p-4 transition-all border-2 border-green-200 hover:border-gold-400">
+          <div class="flex items-center gap-3 pe-6">
             <span
               class="text-2xl font-black text-yellow-400 bg-green-700 rounded-lg w-12 h-12 flex items-center justify-center shadow-lg">
               {{ index + 4 }}
@@ -576,7 +587,7 @@
               </span>
             </div>
           </div>
-          <div style="flex:0.6;">
+          <div>
             <!-- Stars Progress -->
             <div class="mb-2">
               <div class="flex justify-between items-center mb-1">
@@ -610,7 +621,7 @@
             </div>
           </div>
           <button @click.stop="deletePlayer(player.name)"
-            class="text-red-500 hover:text-red-600 p-2 transition-colors self-center" title="حذف اللاعب">
+            class="absolute top-2 left-2 text-red-500 hover:text-red-600 p-1 transition-colors" data-no-capture title="حذف اللاعب">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
               stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -621,14 +632,19 @@
       </div>
     </div>
     <!-- أقوى دفاع - Full Width -->
-    <div class="bg-white rounded-xl p-6 border-2 border-sky-line border-t-8 !border-t-royal-500">
-      <h3 class="text-3xl font-black mb-6 text-ink flex items-center gap-3">
+    <div ref="defenseRef" class="bg-white rounded-xl p-6 border-2 border-sky-line border-t-8 !border-t-royal-500">
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <h3 class="text-3xl font-black text-ink flex items-center gap-3">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24"
           stroke="currentColor" stroke-width="3">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3" />
         </svg>
         🛡️ أقوى دفاع
       </h3>
+        <button type="button" data-no-capture class="btn-blue px-4 py-2 text-sm" :disabled="!!savingImage" @click="saveImage('defense')">
+          📷 {{ savingImage === 'defense' ? 'جاري الحفظ...' : 'حفظ كصورة' }}
+        </button>
+      </div>
       <!-- Top 3 - Podium Style -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
         <!-- 1st Place -->
@@ -644,7 +660,7 @@
                 <span class="text-4xl font-black text-white">1</span>
                 <button @click.stop="deletePlayer(sortedDefense[0].name)"
                   class="absolute -right-2 -top-2 bg-red-500 hover:bg-red-600 text-white p-1 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                  title="حذف اللاعب">
+                  data-no-capture title="حذف اللاعب">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -689,7 +705,7 @@
                 <span class="text-4xl font-black text-white">2</span>
                 <button @click.stop="deletePlayer(sortedDefense[1].name)"
                   class="absolute -right-2 -top-2 bg-red-500 hover:bg-red-600 text-white p-1 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                  title="حذف اللاعب">
+                  data-no-capture title="حذف اللاعب">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -734,7 +750,7 @@
                 <span class="text-4xl font-black text-white">3</span>
                 <button @click.stop="deletePlayer(sortedDefense[2].name)"
                   class="absolute -right-2 -top-2 bg-red-500 hover:bg-red-600 text-white p-1 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                  title="حذف اللاعب">
+                  data-no-capture title="حذف اللاعب">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -768,10 +784,10 @@
         </div>
       </div>
       <!-- Rest of Rankings -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div v-for="(player, index) in sortedDefense.slice(3)" :key="'def-' + player.name"
-          class="bg-[#f7fbff] flex items-center justify-between rounded-lg p-5 transition-all border-2 border-sky-line hover:border-gold-400">
-          <div style="flex:0.4;" class="flex items-center gap-3 mb-3">
+          class="relative bg-[#f7fbff] flex flex-col gap-3 rounded-lg p-4 transition-all border-2 border-sky-line hover:border-gold-400">
+          <div class="flex items-center gap-3 pe-6">
             <span
               class="text-2xl font-black text-yellow-400 bg-blue-700 rounded-lg w-12 h-12 flex items-center justify-center shadow-lg">
               {{ index + 4 }}
@@ -789,7 +805,7 @@
               </span>
             </div>
           </div>
-          <div style="flex:0.6;">
+          <div>
             <!-- Stars Progress -->
             <div class="mb-2">
               <div class="flex justify-between items-center mb-1">
@@ -824,7 +840,7 @@
             </div>
           </div>
           <button @click.stop="deletePlayer(player.name)"
-            class="text-red-500 hover:text-red-600 p-2 transition-colors self-center" title="حذف اللاعب">
+            class="absolute top-2 left-2 text-red-500 hover:text-red-600 p-1 transition-colors" data-no-capture title="حذف اللاعب">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
               stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -955,6 +971,7 @@
 <script setup>
 import { getTownhallImage } from '../utils/townhall';
 import { ref, onMounted, computed } from 'vue'
+import { toPng } from 'html-to-image'
 import { useRoute } from 'vue-router'
 import { fetchGroup, fetchWar, warTagsOf } from '../composables/cwlCache'
 import { topClans } from '../constants/clans'
@@ -1965,6 +1982,40 @@ const fetchClanData = async (append = false, group = null) => {
     loading.value = false;
   }
 };
+// ---- Save the strongest attack / defense sections as PNG (no more manual screenshots) ----
+const rankingsRef = ref(null)
+const attackRef = ref(null)
+const defenseRef = ref(null)
+const savingImage = ref('')
+const IMAGE_TARGETS = {
+  both: { el: rankingsRef, name: 'أقوى-هجوم-ودفاع' },
+  attack: { el: attackRef, name: 'أقوى-هجوم' },
+  defense: { el: defenseRef, name: 'أقوى-دفاع' },
+}
+const saveImage = async (key) => {
+  const target = IMAGE_TARGETS[key]
+  if (!target?.el.value) return
+  savingImage.value = key
+  try {
+    const dataUrl = await toPng(target.el.value, {
+      pixelRatio: 2,
+      backgroundColor: '#ffffff',
+      // Transparent pixel for any image that fails to load, instead of aborting the capture
+      imagePlaceholder: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+      // Leave out the capture buttons and the delete buttons
+      filter: (node) => !node.dataset || !Object.prototype.hasOwnProperty.call(node.dataset, 'noCapture'),
+    })
+    const link = document.createElement('a')
+    link.download = `${clanName.value || 'clan'}-${target.name}.png`
+    link.href = dataUrl
+    link.click()
+  } catch (err) {
+    console.error('Image export failed:', err)
+    error.value = 'تعذّر حفظ الصورة، حاول مرة أخرى.'
+  } finally {
+    savingImage.value = ''
+  }
+}
 // Load on mount: /clan/:clanTag/stats first, then ?tag=, else the default clan
 onMounted(async () => {
   const fromRoute = route.params.clanTag ? decodeURIComponent(route.params.clanTag) : route.query.tag;
@@ -2140,7 +2191,8 @@ const getScoreBarColor = (score) => {
 </script>
 
 <style scoped>
-/* The war breakdown table uses the full window width (16px margin), not the page container */
+/* Full window width (16px margin), not the page container: the war breakdown table
+   and the strongest attack / defense section */
 .table-bleed {
   margin-left: calc(50% - 50vw + 1rem);
   margin-right: calc(50% - 50vw + 1rem);
