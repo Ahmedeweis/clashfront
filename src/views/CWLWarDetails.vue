@@ -1,6 +1,6 @@
 <template>
   <div class="min-h-screen px-4 py-8">
-    <div class="mx-auto max-w-7xl">
+    <div>
       <!-- Loading State -->
       <div v-if="loading" class="text-center py-20">
         <div class="inline-block animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-royal-500"></div>

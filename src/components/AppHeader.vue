@@ -1,8 +1,8 @@
 <template>
   <!-- Floating black game bar over the sky: logo, links in the middle, gold store button.
        Same on every page (no page-specific parts), so it never shifts. -->
-  <header class="sticky top-0 z-50 w-full px-3 pt-3 md:px-6">
-    <div class="game-bar mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 rounded-lg bg-black px-3 md:h-16 md:px-5">
+  <header class="sticky top-0 z-50 w-full px-4 pt-3">
+    <div class="game-bar flex h-14 items-center justify-between gap-3 rounded-lg bg-black px-3 md:h-16 md:px-5">
       <router-link to="/" class="flex shrink-0 items-center" @click="menuOpen = false">
         <img src="/logo-header.png" alt="Clash System" width="104" height="48" class="h-10 w-auto md:h-12" />
       </router-link>
@@ -40,7 +40,7 @@
       leave-active-class="transition duration-150 ease-in"
       leave-to-class="-translate-y-2 opacity-0"
     >
-      <nav v-if="menuOpen" dir="rtl" class="game-bar mx-auto mt-2 max-w-6xl space-y-1 rounded-lg bg-black p-2 md:hidden">
+      <nav v-if="menuOpen" dir="rtl" class="game-bar mt-2 space-y-1 rounded-lg bg-black p-2 md:hidden">
         <router-link v-for="link in links" :key="link.to" :to="link.to"
           class="nav-link block rounded-md px-4 py-3 hover:bg-white/10" :class="{ 'is-active': isActive(link) }"
           @click="menuOpen = false">

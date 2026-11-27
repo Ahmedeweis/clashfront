@@ -1,12 +1,12 @@
 <template>
   <section dir="rtl" class="min-h-[calc(100vh-4rem)] px-4 py-10">
-    <div class="mx-auto max-w-4xl space-y-8">
+    <div class="space-y-8">
       <header class="text-center">
         <h1 class="text-2xl font-extrabold text-[#0F172A] md:text-3xl">تصاميم القواعد</h1>
         <p class="mt-2 text-sm text-slate-500">مواقع تلاقي فيها تصميم قاعدة وتنسخه في اللعبة بلينك</p>
       </header>
 
-      <div class="grid gap-4 sm:grid-cols-2">
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <a v-for="site in baseSites" :key="site.url" :href="site.url" target="_blank" rel="noopener noreferrer"
           class="group flex flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#DC2626]/40 hover:shadow-md">
           <div class="flex items-center gap-3">
