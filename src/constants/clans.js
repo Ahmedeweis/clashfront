@@ -4,6 +4,7 @@
 //   cwl         color key in CWL Manage; clans without it are not part of the distribution
 //   rgb         CWL color for the PDF export
 //   bg / ring   Tailwind classes for the CWL Manage buttons (full class names so Tailwind keeps them)
+//   tint        Tailwind classes that mark a player given to this clan in CWL Manage
 export const topClans = [
   {
     name: "Fiery Wars",
@@ -13,6 +14,7 @@ export const topClans = [
     rgb: [220, 38, 38],
     bg: "bg-red-500 hover:bg-red-600",
     ring: "ring-red-500",
+    tint: "bg-red-100 text-red-800",
   },
   {
     name: "درع العراق",
@@ -22,6 +24,7 @@ export const topClans = [
     rgb: [22, 163, 74],
     bg: "bg-green-500 hover:bg-green-600",
     ring: "ring-green-500",
+    tint: "bg-green-100 text-green-800",
   },
   {
     name: "Super",
@@ -31,6 +34,7 @@ export const topClans = [
     rgb: [37, 99, 235],
     bg: "bg-blue-500 hover:bg-blue-600",
     ring: "ring-blue-500",
+    tint: "bg-blue-100 text-blue-800",
   },
   {
     name: "EGY",
@@ -40,6 +44,7 @@ export const topClans = [
     rgb: [234, 88, 12],
     bg: "bg-orange-500 hover:bg-orange-600",
     ring: "ring-orange-500",
+    tint: "bg-orange-100 text-orange-800",
   },
   {
     name: "ارض النخبة",
@@ -49,6 +54,7 @@ export const topClans = [
     rgb: [202, 138, 4],
     bg: "bg-amber-500 hover:bg-amber-600",
     ring: "ring-amber-500",
+    tint: "bg-amber-100 text-amber-800",
   },
   {
     name: "Game of thronse",
@@ -58,6 +64,7 @@ export const topClans = [
     rgb: [147, 51, 234],
     bg: "bg-purple-500 hover:bg-purple-600",
     ring: "ring-purple-500",
+    tint: "bg-purple-100 text-purple-800",
   },
   {
     name: "Dark knight",

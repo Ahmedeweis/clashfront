@@ -422,14 +422,8 @@ const clanColumns = computed(() => {
 const selectedColor = ref(null)
 // ألوان اللاعبين (مفتاح = tag)
 const playerColors = ref({})
-// الكلاسات للألوان
-const colorClasses = {
-  red: "bg-red-100 text-red-800",
-  green: "bg-green-100 text-green-800",
-  yellow: "bg-amber-100 text-amber-800",
-  blue: "bg-blue-100 text-blue-800",
-  purple: "bg-purple-100 text-purple-800"
-}
+// تعليم اللاعب بلون الكلان اللي اتوزع عليه (من constants/clans.js، فأي كلان جديد ياخد لونه لوحده)
+const colorClasses = Object.fromEntries(cwlClans.map((c) => [c.cwl, c.tint]))
 // أزرار اختيار اللون: كل لون = كلان مستهدف
 const colorOptions = cwlClans.map((c) => ({ color: c.cwl, label: c.name, bg: c.bg, ring: c.ring }))
 const colorOptionMap = Object.fromEntries(colorOptions.map((o) => [o.color, o]))
