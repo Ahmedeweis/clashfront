@@ -33,8 +33,10 @@
         </div>
       </div>
       <!-- جداول الكلانات -->
-      <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-        <div v-for="c in topClans" :key="c.tag" class="panel p-4">
+      <!-- Masonry: كل عمود بيتملي لوحده، فالكلان القصير ما يسيبش مساحة فاضية تحته -->
+      <div class="grid items-start gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div v-for="(col, i) in clanColumns" :key="i" class="flex flex-col gap-6">
+        <div v-for="c in col" :key="c.tag" class="panel p-4">
           <h2 class="mb-3 text-center text-lg font-extrabold">{{ c.name }}</h2>
           <button v-if="selectedColor" @click="selectAllClanMembers(c.tag)"
             class="mb-3 w-full rounded-lg px-3 py-2 text-sm font-bold text-white transition-colors"
@@ -68,6 +70,7 @@
               </tr>
             </tbody>
           </table>
+        </div>
         </div>
       </div>
       <!-- جميع الأعضاء -->
@@ -154,7 +157,7 @@
 <script setup>
 import { cwlClans } from '../constants/clans';
 import { getTownhallImage } from '../utils/townhall';
-import { ref, computed, onMounted } from "vue"
+import { ref, computed, onMounted, onUnmounted } from "vue"
 import jsPDF from "jspdf"
 import autoTable from "jspdf-autotable"
 import "../assets/fonts/Cairo-Regular-normal"  // ملف الخط اللي طلعته من المحول
@@ -374,6 +377,23 @@ const getMembersByClan = (clanTag) => {
 }
 onMounted(() => {
   loadAllClans()
+  window.addEventListener("resize", updateColumnCount)
+})
+onUnmounted(() => window.removeEventListener("resize", updateColumnCount))
+// Clan tables as masonry: same column count as the old grid (1 / md:2 / xl:3). Each clan, in
+// order, goes to the shortest column so far (height ≈ its table rows), so the first row keeps the
+// clans' order and a short table gets the next clan right under it instead of empty space.
+const columnCount = () => (window.innerWidth >= 1280 ? 3 : window.innerWidth >= 768 ? 2 : 1)
+const colCount = ref(columnCount())
+const updateColumnCount = () => { colCount.value = columnCount() }
+const clanColumns = computed(() => {
+  const cols = Array.from({ length: colCount.value }, () => ({ clans: [], height: 0 }))
+  for (const c of topClans) {
+    const target = cols.reduce((min, col) => (col.height < min.height ? col : min))
+    target.clans.push(c)
+    target.height += 4 + Math.ceil(getMembersByClan(c.tag).length / 2) // 4 ≈ title + header rows
+  }
+  return cols.map((col) => col.clans)
 })
 // اللون النشط حالياً
 const selectedColor = ref(null)
