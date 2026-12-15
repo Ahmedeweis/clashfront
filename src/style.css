@@ -83,6 +83,21 @@ body {
 .btn-blue:disabled {
   opacity: 0.55;
 }
+/* Round icon-only version of the game buttons (e.g. scroll arrows) */
+.btn-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border-radius: 9999px;
+}
+
+/* Horizontal strips that scroll without a visible scrollbar */
+.scroll-hide {
+  scrollbar-width: none;
+}
+.scroll-hide::-webkit-scrollbar {
+  display: none;
+}
 
 /* White card on the sky background */
 .card-game {

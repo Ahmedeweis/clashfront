@@ -18,9 +18,20 @@
         <button type="submit" class="btn-gold px-8 py-3">🔍 بحث</button>
       </form>
       <!-- ✅ شريط الكلانات فوق -->
-      <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-        <div v-for="c in topClans" :key="c.tag" role="button" tabindex="0"
-          class="cursor-pointer flex flex-col items-center rounded-2xl border bg-white p-4 text-center shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+      <!-- صف واحد بسكرول بالعرض: الكروت على نفس حدود البحث، والسهمين برّه الكونتينر
+           (على الشاشات الأصغر من xl مفيش مكان برّه، فبيركبوا على طرف الشريط ويختفوا لما يتقفلوا) -->
+      <div dir="ltr" class="relative">
+      <button type="button" aria-label="الكلانات السابقة" :disabled="!canPrev" @click="scrollStrip(-1)"
+        class="btn-gold btn-icon absolute left-1 top-1/2 z-10 -translate-y-1/2 max-xl:disabled:invisible xl:left-auto xl:right-full xl:mr-4">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+      </button>
+      <button type="button" aria-label="الكلانات التالية" :disabled="!canNext" @click="scrollStrip(1)"
+        class="btn-gold btn-icon absolute right-1 top-1/2 z-10 -translate-y-1/2 max-xl:disabled:invisible xl:right-auto xl:left-full xl:ml-4">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
+      </button>
+      <div ref="strip" class="scroll-hide -mx-3 flex snap-x snap-mandatory scroll-px-3 gap-4 overflow-x-auto px-3 py-3" @scroll.passive="updateArrows">
+        <div v-for="c in topClans" :key="c.tag" :data-tag="c.tag" role="button" tabindex="0"
+          class="w-[calc((100%-1rem)/2)] shrink-0 snap-start cursor-pointer flex flex-col items-center rounded-2xl border bg-white p-4 text-center shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-5rem)/6)]"
           :class="clan.tag === c.tag ? 'border-[#DC2626] ring-2 ring-[#DC2626]/20' : 'border-gray-200 hover:border-[#DC2626]/40'"
           @click="selectClan(c.tag)" @keydown.enter.self="selectClan(c.tag)" @keydown.space.self.prevent="selectClan(c.tag)">
           <img :src="clanSummaries[c.tag]?.badgeUrls?.medium || '/master.png'" alt="شعار الكلان"
@@ -73,6 +84,7 @@
             </div>
           </div>
         </div>
+      </div>
       </div>
       <!-- القسم الرئيسي: شعار واسم الكلان -->
       <div dir="rtl" class="rounded-2xl border border-[#f1f1f4] bg-white text-[#1b1c31] shadow-sm">
@@ -262,7 +274,7 @@
 </template>
 <script setup>
 import { getTownhallImage } from '../utils/townhall';
-import { ref, onMounted, computed, watch } from 'vue'
+import { ref, onMounted, onUnmounted, computed, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router';
 import api from '../utils/axios';
 import InfoCard from '../components/InfoCard.vue';
@@ -325,7 +337,34 @@ const copyText = async (text, key, toast) => {
 const clanSummaries = useClanSummaries();
 onMounted(() => {
   loadClan(currentTag());
+  window.addEventListener('resize', updateArrows);
 });
+onUnmounted(() => window.removeEventListener('resize', updateArrows));
+
+// Clan cards strip: one row with horizontal scroll and prev/next arrows
+const strip = ref(null);
+const canPrev = ref(false);
+const canNext = ref(false);
+const updateArrows = () => {
+  const el = strip.value;
+  if (!el) return;
+  canPrev.value = el.scrollLeft > 4;
+  canNext.value = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+};
+// Moves by one card (card width + the gap-4)
+const scrollStrip = (dir) => {
+  const card = strip.value?.firstElementChild;
+  if (card) strip.value.scrollBy({ left: dir * (card.offsetWidth + 16), behavior: 'smooth' });
+};
+// Keeps the selected clan's card in view (e.g. opened from a link to a clan at the end)
+const showActiveCard = () => {
+  const el = strip.value;
+  const card = clan.value && el?.querySelector(`[data-tag="${clan.value.tag}"]`);
+  if (card) el.scrollTo({ left: card.offsetLeft - el.offsetLeft - (el.clientWidth - card.offsetWidth) / 2, behavior: 'smooth' });
+  updateArrows();
+};
+watch(strip, (el) => el && nextTick(showActiveCard));
+watch(() => clan.value?.tag, () => nextTick(showActiveCard));
 const groupedMembers = computed(() => {
   if (!clan.value?.memberList) return {}
   // ترتيب تنازلي للتاون
