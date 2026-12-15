@@ -8,7 +8,7 @@
       </router-link>
 
       <!-- Desktop links -->
-      <nav dir="rtl" class="hidden items-center gap-7 md:flex">
+      <nav dir="rtl" class="hidden items-center gap-4 md:flex lg:gap-7">
         <router-link v-for="link in links" :key="link.to" :to="link.to" class="nav-link"
           :class="{ 'is-active': isActive(link) }">
           {{ link.label }}
@@ -51,10 +51,12 @@
   </header>
 </template>
 <script setup>
-import { ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { ref, watch, computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { isAdmin } from '../composables/useAdmin'
 
 const route = useRoute()
+const router = useRouter()
 const menuOpen = ref(false)
 
 // Close the mobile menu on any navigation (including back/forward)
@@ -64,12 +66,21 @@ watch(() => route.fullPath, () => { menuOpen.value = false })
 const STORE_URL = 'https://store.supercell.com/ar/clashofclans'
 
 // `match`: route prefixes that should also highlight the link (detail pages)
-const links = [
+const publicLinks = [
   { to: '/clan', label: 'الكلان', match: ['/clan', '/player'] },
   { to: '/ClanCWL', label: 'الدوري', match: ['/ClanCWL', '/cwl'] },
   { to: '/all-clans', label: 'إدارة الدوري', match: ['/all-clans'] },
   { to: '/bases', label: 'تصاميم القواعد', match: ['/bases'] },
 ]
+// Shown only after the admin logged in
+const adminLinks = [
+  { to: '/leagues', label: 'سجل الدوريات', match: ['/leagues'] },
+  { to: '/bonuses', label: 'البونص', match: ['/bonuses'] },
+]
+const links = computed(() => (isAdmin.value ? [...publicLinks, ...adminLinks] : publicLinks))
+
+// Logged out (here, in another tab or the session ended) while on an admin page: leave it
+watch(isAdmin, (on) => { if (!on && route.meta.admin) router.replace('/clan') })
 
 const isActive = (link) => link.match.some((p) => route.path === p || route.path.startsWith(`${p}/`))
 </script>

@@ -70,6 +70,7 @@
 
 <script setup>
 import { computed, ref } from 'vue';
+import { confirmAction } from '../utils/alerts';
 import { useRoute, useRouter } from 'vue-router';
 
 // The page opens only at /p/<key>. Only the key's SHA-256 is in the bundle, so the link
@@ -165,7 +166,7 @@ const load = async () => {
 
 const toggle = async () => {
   const turnOff = state.value?.active !== false;
-  if (turnOff && !window.confirm(`متأكد إنك عايز توقف ${current.value.label}؟`)) return;
+  if (turnOff && !(await confirmAction({ title: `متأكد إنك عايز توقف ${current.value.label}؟`, confirmText: 'إيقاف' }))) return;
   busy.value = true;
   error.value = '';
   done.value = '';

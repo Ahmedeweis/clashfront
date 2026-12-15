@@ -156,6 +156,7 @@
 </template>
 <script setup>
 import { cwlClans } from '../constants/clans';
+import { confirmDelete, toast } from '../utils/alerts';
 import { getTownhallImage } from '../utils/townhall';
 import { ref, computed, onMounted, onUnmounted } from "vue"
 import jsPDF from "jspdf"
@@ -428,9 +429,11 @@ const colorClasses = Object.fromEntries(cwlClans.map((c) => [c.cwl, c.tint]))
 const colorOptions = cwlClans.map((c) => ({ color: c.cwl, label: c.name, bg: c.bg, ring: c.ring }))
 const colorOptionMap = Object.fromEntries(colorOptions.map((o) => [o.color, o]))
 // مسح كل التوزيع
-const clearColors = () => {
+const clearColors = async () => {
   if (!Object.values(playerColors.value).some(Boolean)) return
-  if (confirm('مسح توزيع كل اللاعبين؟')) playerColors.value = {}
+  if (!(await confirmDelete('مسح توزيع كل اللاعبين؟', 'كل الألوان اللي اخترتها هتتشال'))) return
+  playerColors.value = {}
+  toast('اتمسح التوزيع')
 }
 // تعيين اللون للاعب
 const assignColor = (tag) => {

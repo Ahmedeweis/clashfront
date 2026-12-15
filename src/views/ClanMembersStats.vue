@@ -964,6 +964,7 @@
 </template>
 <script setup>
 import { getTownhallImage } from '../utils/townhall';
+import { confirmDelete, toast, toastError } from '../utils/alerts';
 import { ref, onMounted, computed } from 'vue'
 import { toPng } from 'html-to-image'
 import { useRoute, useRouter } from 'vue-router'
@@ -1138,10 +1139,10 @@ function toggleDefenseSelection(playerName) {
   // Trigger reactivity
   selectedDefenseMembers.value = new Set(selectedDefenseMembers.value)
 }
-const deletePlayer = (playerName) => {
-  if (confirm(`Are you sure you want to delete ${playerName} from the stats?`)) {
-    stats.value = stats.value.filter(p => p.name !== playerName);
-  }
+const deletePlayer = async (playerName) => {
+  if (!(await confirmDelete(`حذف ${playerName}؟`, 'هيتشال من الإحصائيات اللي في الصفحة دي'))) return
+  stats.value = stats.value.filter(p => p.name !== playerName);
+  toast('اتحذف')
 }
 // Get owner info from playersWhatsapp.json by matching player tag
 const getOwnerInfoByTag = (playerTag) => {
@@ -1828,7 +1829,7 @@ const exportSelectedMembersPDF = async () => {
     doc.save(fileName)
   } catch (error) {
     console.error('Error generating PDF:', error)
-    alert('حدث خطأ أثناء إنشاء ملف PDF')
+    toastError('حدث خطأ أثناء إنشاء ملف PDF')
   } finally {
     loading.value = false
   }

@@ -91,6 +91,22 @@ body {
   border-radius: 9999px;
 }
 
+/* Form fields on the sky theme (admin pages) */
+.input-game {
+  display: block;
+  border-radius: 0.75rem;
+  border: 2px solid var(--color-sky-line);
+  background: #f3f9ff;
+  padding: 0.5rem 0.75rem;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.input-game:focus {
+  outline: none;
+  border-color: var(--color-royal-500);
+  background: #fff;
+}
+
 /* Horizontal strips that scroll without a visible scrollbar */
 .scroll-hide {
   scrollbar-width: none;
@@ -170,4 +186,67 @@ body {
   .tip::after {
     display: none;
   }
+}
+
+/* SweetAlert2 dialogs and toasts (utils/alerts.js): site font, right-to-left, game buttons */
+.swal-game {
+  direction: rtl;
+  font-family: 'Cairo', sans-serif !important;
+  border: 1px solid var(--color-sky-line);
+  border-radius: 1.25rem !important;
+  color: var(--color-ink) !important;
+}
+.swal-game .swal2-title {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--color-ink);
+}
+.swal-game .swal2-html-container {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-ink-soft);
+}
+.swal-game .swal2-actions {
+  gap: 0.6rem;
+}
+.swal-btn {
+  min-width: 6.5rem;
+  padding: 0.55rem 1.3rem;
+  border-radius: 0.75rem;
+  border: 2px solid;
+  font-family: 'Cairo', sans-serif;
+  font-weight: 800;
+  transition: filter 0.15s, transform 0.1s;
+}
+.swal-btn:hover {
+  filter: brightness(1.06);
+}
+.swal-btn:active {
+  transform: translateY(2px);
+}
+.swal-btn-confirm {
+  color: #fff;
+  border-color: var(--color-royal-edge);
+  background: linear-gradient(180deg, var(--color-royal-400) 0%, var(--color-royal-500) 55%, var(--color-royal-600) 100%);
+  box-shadow: 0 3px 0 var(--color-royal-edge);
+}
+.swal-btn-danger {
+  color: #fff;
+  border-color: #991b1b;
+  background: linear-gradient(180deg, #f87171 0%, #ef4444 55%, #dc2626 100%);
+  box-shadow: 0 3px 0 #991b1b;
+}
+.swal-btn-cancel {
+  color: var(--color-ink-soft);
+  border-color: var(--color-sky-line);
+  background: #fff;
+}
+.swal-game.swal-toast {
+  padding: 0.6rem 1rem !important;
+  box-shadow: 0 10px 28px -12px rgba(31, 99, 196, 0.45) !important;
+}
+.swal-game.swal-toast .swal2-title {
+  margin: 0 0.6rem;
+  font-size: 0.95rem;
+  font-weight: 700;
 }

@@ -1,13 +1,4 @@
-import { ref } from 'vue';
+// Kept for the pages that already call showToast: it now shows the SweetAlert2 toast (utils/alerts.js).
+import { toast } from '../utils/alerts';
 
-// One small toast for the whole site (shown by AppToast in App.vue).
-const message = ref('');
-let timer = null;
-
-export const showToast = (text, ms = 2000) => {
-  message.value = text;
-  clearTimeout(timer);
-  timer = setTimeout(() => (message.value = ''), ms);
-};
-
-export const useToast = () => message;
+export const showToast = (text, ms = 2400) => toast(text, 'success', ms);
