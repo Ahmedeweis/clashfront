@@ -335,22 +335,31 @@ const sortedMembers = computed(() => {
 })
 // ✅ تحميل جميع الكلانات مع كاش
 // Members of all clans, cached in the browser. Any saved copy shows right away (no loading
-// screen); when it is older than 10 minutes it is refreshed in the background. The clans are
-// fetched in parallel (the backend caches the Clash of Clans API).
+// screen); when it is older than 2 minutes it is refreshed in the background. While the page is
+// open it also refreshes itself every 2 minutes (only while the tab is visible) and as soon as
+// the tab is shown again, so players who join or leave show up without reloading the page.
+// The clans are fetched in parallel (the backend caches the Clash of Clans API for ~1 minute).
 const MEMBERS_CACHE_KEY = "allMembersCache"
-const MEMBERS_FRESH_MS = 10 * 60 * 1000
+const MEMBERS_FRESH_MS = 2 * 60 * 1000
+const MEMBERS_POLL_MS = 2 * 60 * 1000
 const readMembersCache = () => {
   try { return JSON.parse(localStorage.getItem(MEMBERS_CACHE_KEY) || "null") } catch { return null }
 }
+let membersRequest = null // the running refresh, so two refreshes never overlap
 const loadAllClans = async ({ force = false } = {}) => {
+  if (membersRequest) return membersRequest
   errorAll.value = false
   const cached = readMembersCache()
   if (cached?.data?.length) {
-    allMembers.value = cached.data
+    if (!allMembers.value.length) allMembers.value = cached.data
     if (!force && Date.now() - cached.timestamp < MEMBERS_FRESH_MS) return
-  } else {
+  } else if (!allMembers.value.length) {
     loadingAll.value = true
   }
+  membersRequest = fetchAllClans().finally(() => { membersRequest = null })
+  return membersRequest
+}
+const fetchAllClans = async () => {
   try {
     const clans = await Promise.all(
       topClans.map((c) => axios.get(`/api/clan/${encodeURIComponent(c.tag)}`).then((res) => res.data))
@@ -375,11 +384,20 @@ const getMembersByClan = (clanTag) => {
     .filter((m) => m.clan?.tag === clanTag)
     .sort((a, b) => b.townHallLevel - a.townHallLevel)
 }
+// Auto refresh: every 2 minutes while the tab is visible, and right away when it is shown again
+const refreshIfVisible = () => { if (!document.hidden) loadAllClans({ force: true }) }
+let pollTimer = null
 onMounted(() => {
   loadAllClans()
   window.addEventListener("resize", updateColumnCount)
+  document.addEventListener("visibilitychange", refreshIfVisible)
+  pollTimer = setInterval(refreshIfVisible, MEMBERS_POLL_MS)
 })
-onUnmounted(() => window.removeEventListener("resize", updateColumnCount))
+onUnmounted(() => {
+  window.removeEventListener("resize", updateColumnCount)
+  document.removeEventListener("visibilitychange", refreshIfVisible)
+  clearInterval(pollTimer)
+})
 // Clan tables as masonry: same column count as the old grid (1 / md:2 / xl:3). Each clan, in
 // order, goes to the shortest column so far (height ≈ its table rows), so the first row keeps the
 // clans' order and a short table gets the next clan right under it instead of empty space.
