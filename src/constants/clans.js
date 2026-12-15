@@ -54,7 +54,15 @@ export const topClans = [
     name: "Dark knight",
     tag: "#Q0LQV9PG",
   },
-  // { name: "EGY", tag: "#2LGV2CLQ2" },
+  {
+    name: "EGY",
+    tag: "#2LGV2CLQ2",
+    exportName: "EGY",
+    cwl: "orange",
+    rgb: [234, 88, 12],
+    bg: "bg-orange-500 hover:bg-orange-600",
+    ring: "ring-orange-500",
+  },
 ];
 // Clans that take part in the CWL Manage distribution, in the same order
 export const cwlClans = topClans.filter((c) => c.cwl);
