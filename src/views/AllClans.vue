@@ -386,9 +386,14 @@ onUnmounted(() => window.removeEventListener("resize", updateColumnCount))
 const columnCount = () => (window.innerWidth >= 1280 ? 3 : window.innerWidth >= 768 ? 2 : 1)
 const colCount = ref(columnCount())
 const updateColumnCount = () => { colCount.value = columnCount() }
+// Tables order on this page only: these first (Fiery, EGY, درع العراق, then Super under them),
+// the other clans after them in their usual order
+const TABLES_FIRST = ["#2PYCUY8RG", "#2LGV2CLQ2", "#QL92PVUC", "#2QGU09G0R"]
+const rank = (c) => (TABLES_FIRST.includes(c.tag) ? TABLES_FIRST.indexOf(c.tag) : TABLES_FIRST.length)
+const tablesClans = [...topClans].sort((a, b) => rank(a) - rank(b))
 const clanColumns = computed(() => {
   const cols = Array.from({ length: colCount.value }, () => ({ clans: [], height: 0 }))
-  for (const c of topClans) {
+  for (const c of tablesClans) {
     const target = cols.reduce((min, col) => (col.height < min.height ? col : min))
     target.clans.push(c)
     target.height += 4 + Math.ceil(getMembersByClan(c.tag).length / 2) // 4 ≈ title + header rows
