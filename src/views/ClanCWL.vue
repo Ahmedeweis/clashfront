@@ -158,7 +158,10 @@
               class="rounded-xl border border-sky-line bg-[#f7fbff] p-5"
             >
               <div class="mb-4 text-center">
-                <h4 class="mb-2 text-2xl font-black text-ink">⚔️ الجولة {{ index + 1 }}</h4>
+                <h4 class="mb-1 text-2xl font-black text-ink">⚔️ الجولة {{ index + 1 }}</h4>
+                <div dir="ltr" class="mb-2 select-all text-xs font-bold text-ink-soft" title="ID الجولة">
+                  ID: {{ cwlData.season ? `${cwlData.season}-R${index + 1}` : `R${index + 1}` }}
+                </div>
                 <div class="mx-auto h-1 w-16 rounded-full bg-gold-400"></div>
               </div>
 
@@ -175,7 +178,10 @@
                           <img :src="warDetails[warTag].clan.badgeUrls.small" alt="شعار الكلان" class="h-8 w-8 rounded-full border-2 border-royal-400" />
                           <span class="truncate text-sm font-bold text-ink">{{ warDetails[warTag].clan.name }}</span>
                         </div>
-                        <span class="px-2 text-lg font-black text-gold-500">ضد</span>
+                        <div class="flex shrink-0 flex-col items-center px-2">
+                          <span class="text-lg font-black text-gold-500">ضد</span>
+                          <span dir="ltr" class="select-all whitespace-nowrap text-[10px] font-bold text-ink-soft" title="ID الحرب">{{ warTag }}</span>
+                        </div>
                         <div class="flex min-w-0 flex-1 items-center justify-end gap-2">
                           <span class="truncate text-sm font-bold text-ink">{{ warDetails[warTag].opponent.name }}</span>
                           <img :src="warDetails[warTag].opponent.badgeUrls.small" alt="شعار الخصم" class="h-8 w-8 rounded-full border-2 border-red-400" />

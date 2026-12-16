@@ -290,7 +290,16 @@ const error = ref(false);
 const route = useRoute();
 const router = useRouter();
 const DEFAULT_TAG = '2PYCUY8RG';
-const currentTag = () => `#${String(route.query.tag || DEFAULT_TAG).replace(/^#/, '').toUpperCase()}`;
+// Last selected clan is remembered, so /clan without ?tag (header link) reopens it instead of the default
+const LAST_TAG_KEY = 'clan.lastTag';
+const currentTag = () => {
+  let tag = route.query.tag;
+  try {
+    if (tag) localStorage.setItem(LAST_TAG_KEY, String(tag));
+    else tag = localStorage.getItem(LAST_TAG_KEY);
+  } catch { /* storage unavailable: fall back to the default */ }
+  return `#${String(tag || DEFAULT_TAG).replace(/^#/, '').toUpperCase()}`;
+};
 const selectClan = (tag) => router.push({ name: 'Clan', query: { tag: tag.replace(/^#/, '') } });
 // Search by tag (moved here from the header): the tag goes in the URL (/clan?tag=...)
 const searchQuery = ref('');
