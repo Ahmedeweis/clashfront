@@ -234,6 +234,18 @@
         تفاصيل الحروب كاملة (هجوم | دفاع)
       </button>
     </div>
+    <!-- Sort of the war table only -->
+    <div class="flex flex-wrap items-center justify-center gap-2 mb-4">
+      <span class="text-ink-soft text-sm font-bold">ترتيب الجدول:</span>
+      <button type="button" @click="setTableSort('stars')"
+        :class="tableSort === 'stars' ? 'btn-gold' : 'btn-blue opacity-60'" class="px-4 py-1.5 text-sm">
+        الأقل نجوم
+      </button>
+      <button type="button" @click="setTableSort('held')"
+        :class="tableSort === 'held' ? 'btn-gold' : 'btn-blue opacity-60'" class="px-4 py-1.5 text-sm">
+        الأكثر صمودًا
+      </button>
+    </div>
     <!-- War Breakdown Table (STRICT UI) -->
     <div class="overflow-x-auto card-game">
       <table class="w-full text-sm border-collapse">
@@ -269,7 +281,7 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-sky-line">
-          <tr v-for="(player, idx) in sortedByScore" :key="player.tag || player.name"
+          <tr v-for="(player, idx) in tableRows" :key="player.tag || player.name"
             class="group hover:bg-[#f7fbff] transition-all duration-200">
             <td
               class="sticky right-0 z-40 bg-white group-hover:bg-[#f3f9ff] transition-colors p-3 border-l border-sky-line shadow-[4px_0_16px_rgba(23,74,150,0.08)]">
@@ -296,6 +308,7 @@
                     :title="player.name">{{ player.name }}</span>
                   <div class="flex flex-col gap-0">
                     <span class="text-[9px] text-royal-600 font-bold">لعب {{ player.stats.warsPlayed }} حروب</span>
+                    <span v-if="tableSort === 'held'" class="text-[9px] text-green-700 font-extrabold">صمد في {{ player.stats.heldWars }} من {{ player.stats.warsAttackedIn }} حروب</span>
                     <span class="text-[9px]" :class="player.stats.hasPhantomDefense ? 'text-[#b7791f] font-extrabold' : 'text-red-600'">النجوم: {{ player.stats.totalDefenseStars }} / {{
                       player.stats.maxDefenseStars }}</span>
                     <span class="text-[9px]" :class="player.stats.hasPhantomDefense ? 'text-[#b7791f] font-extrabold' : 'text-orange-600'">الدمار: {{ player.stats.totalDefenseDest.toFixed(0) }}% / {{
@@ -2078,11 +2091,18 @@ const processedStats = computed(() => {
     let totalDefenseStars = 0
     let totalDefenseDest = 0
     let unattackedWars = 0
+    // "Held": attacked and not three-starred (a war with no attack on him does not count)
+    let heldWars = 0
+    let realDefenseStars = 0
+    let realDefenseDest = 0
 
     warsInRoster.forEach(w => {
       if (w.defenseStars !== null) {
         totalDefenseStars += w.defenseStars
         totalDefenseDest += w.defenseDestruction
+        realDefenseStars += w.defenseStars
+        realDefenseDest += w.defenseDestruction || 0
+        if (w.defenseStars < 3) heldWars++
       } else {
         totalDefenseStars += 3
         totalDefenseDest += 100
@@ -2118,8 +2138,28 @@ const processedStats = computed(() => {
         warsAttackedIn,
         hasPhantomDefense,
         sortCategory,
+        heldWars,
+        realDefenseStars,
+        realDefenseDest,
       }
     }
+  })
+})
+// Sort of the war table only: 'stars' = least defense stars (as before), 'held' = most wars not three-starred
+const TABLE_SORT_KEY = 'clan_stats_table_sort'
+const tableSort = ref((() => {
+  try { return localStorage.getItem(TABLE_SORT_KEY) === 'held' ? 'held' : 'stars' } catch { return 'stars' }
+})())
+const setTableSort = (mode) => {
+  tableSort.value = mode
+  try { localStorage.setItem(TABLE_SORT_KEY, mode) } catch { /* storage blocked */ }
+}
+const tableRows = computed(() => {
+  if (tableSort.value !== 'held') return sortedByScore.value
+  return [...processedStats.value].sort((a, b) => {
+    if (a.stats.heldWars !== b.stats.heldWars) return b.stats.heldWars - a.stats.heldWars
+    if (a.stats.realDefenseStars !== b.stats.realDefenseStars) return a.stats.realDefenseStars - b.stats.realDefenseStars
+    return a.stats.realDefenseDest - b.stats.realDefenseDest
   })
 })
 const sortedByScore = computed(() => {
