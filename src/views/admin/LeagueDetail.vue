@@ -157,8 +157,13 @@
                 <td class="eq-col text-center">
                   <template v-if="editing?.id === s.id">
                     <!-- An ID or a player link: the village is read from the game and fills the name and TH -->
-                    <input v-model="editing.player_tag" dir="ltr" placeholder="#ID أو لينك اللاعب"
-                      class="input-game w-full py-1 font-mono" @input="lookupEditTag" @keydown.enter="saveEdit" />
+                    <div class="flex items-center gap-1">
+                      <input v-model="editing.player_tag" dir="ltr" placeholder="#ID أو لينك اللاعب"
+                        class="input-game min-w-0 flex-1 py-1 font-mono" @input="lookupEditTag" @keydown.enter="saveEdit" />
+                      <button type="button" class="icon-btn shrink-0" title="اختاره من أعضاء كلاناتنا" @click="openLinkPicker">
+                        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><circle cx="18" cy="11" r="3" /><path d="M20.2 13.2 22 15" /></svg>
+                      </button>
+                    </div>
                     <p v-if="editing.lookup" class="mt-1 truncate text-[11px] font-bold"
                       :class="editing.lookup === 'ok' ? 'text-green-700' : editing.lookup === 'loading' ? 'text-ink-soft' : 'text-[#DC2626]'"
                       :title="editing.lookup === 'ok' ? gameLine(editing.game) : ''">
@@ -263,12 +268,18 @@
     <!-- Current clan members from the game -->
     <div v-if="members.open" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" @click.self="members.open = false">
       <div class="card-game flex max-h-[85vh] w-full max-w-lg flex-col p-5">
-        <h2 class="mb-1 text-lg font-extrabold">
-          أعضاء {{ members.clan === 'all' ? 'كل الكلانات' : clanName(members.clan) }} دلوقتي
-        </h2>
-        <p class="mb-3 text-xs text-ink-soft">
-          علّم اللي لعبوا دوري {{ clanName(activeTag) }}، واللي متسجل قبل كده مش هيتكرر. لو اللاعب نقل كلان تاني اختاره من فوق
-        </p>
+        <template v-if="members.mode === 'link'">
+          <h2 class="mb-1 text-lg font-extrabold">مين "{{ editing?.player_name }}"؟</h2>
+          <p class="mb-3 text-xs text-ink-soft">دوّر عليه باسمه في اللعبة أو اكتب الـ ID، واضغط عليه يتربط بيه</p>
+        </template>
+        <template v-else>
+          <h2 class="mb-1 text-lg font-extrabold">
+            أعضاء {{ members.clan === 'all' ? 'كل الكلانات' : clanName(members.clan) }} دلوقتي
+          </h2>
+          <p class="mb-3 text-xs text-ink-soft">
+            علّم اللي لعبوا دوري {{ clanName(activeTag) }}، واللي متسجل قبل كده مش هيتكرر. لو اللاعب نقل كلان تاني اختاره من فوق
+          </p>
+        </template>
 
         <!-- Which clan's members to show: the league's clan first (default), any of ours, or all of them -->
         <div class="mb-2 flex flex-wrap gap-2">
@@ -286,7 +297,7 @@
         <p v-if="members.loading" class="py-8 text-center text-ink-soft">جارٍ التحميل…</p>
         <p v-else-if="members.error" class="py-8 text-center font-bold text-[#DC2626]">{{ members.error }}</p>
         <template v-else>
-          <div class="mb-2 flex gap-3 text-xs font-bold">
+          <div v-if="members.mode !== 'link'" class="mb-2 flex gap-3 text-xs font-bold">
             <button type="button" class="text-royal-600" @click="selectShown">تحديد الكل</button>
             <button type="button" class="text-ink-soft" @click="members.picked = []">إلغاء التحديد</button>
             <span v-if="members.picked.length" class="ms-auto text-ink-soft">متحدد {{ members.picked.length }}</span>
@@ -296,8 +307,11 @@
               {{ members.q.trim() ? 'مفيش حد بالاسم ده هنا، جرّب كلان تاني أو اكتب الـ ID' : 'مفيش أعضاء' }}
             </li>
             <li v-for="m in shownMembers" :key="m.tag">
-              <label class="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-sky-page" :class="m.already ? 'opacity-50' : ''">
-                <input v-model="members.picked" type="checkbox" :value="m.tag" :disabled="m.already" class="h-4 w-4" />
+              <component :is="members.mode === 'link' ? 'button' : 'label'" :type="members.mode === 'link' ? 'button' : undefined"
+                :disabled="members.mode === 'link' && m.already" :title="members.mode === 'link' && m.already ? 'متسجل في الكلان ده في الدوري ده' : undefined"
+                class="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-right hover:bg-sky-page" :class="m.already ? 'opacity-50' : ''"
+                @click="members.mode === 'link' && !m.already && pickLink(m)">
+                <input v-if="members.mode !== 'link'" v-model="members.picked" type="checkbox" :value="m.tag" :disabled="m.already" class="h-4 w-4" />
                 <span class="min-w-0 flex-1">
                   <span class="block truncate font-bold">{{ m.name }}</span>
                   <span class="block font-mono text-[11px] text-ink-soft" dir="ltr">{{ m.tag }}</span>
@@ -305,12 +319,12 @@
                 <span v-if="m.clanLabel && (members.clan === 'all' || m.found || m.clan !== members.clan)"
                   class="shrink-0 rounded-md bg-sky-page px-1.5 py-0.5 text-[11px] font-bold text-ink-soft">{{ m.clanLabel }}</span>
                 <span class="shrink-0 text-xs font-semibold text-ink-soft">TH{{ m.th }}</span>
-              </label>
+              </component>
             </li>
           </ul>
           <div class="mt-4 flex justify-end gap-2">
             <button type="button" class="rounded-xl px-4 py-2 font-bold text-ink-soft" @click="members.open = false">إلغاء</button>
-            <button type="button" class="btn-gold" :disabled="!members.picked.length || busy" @click="addMembers">
+            <button v-if="members.mode !== 'link'" type="button" class="btn-gold" :disabled="!members.picked.length || busy" @click="addMembers">
               إضافة {{ members.picked.length }}
             </button>
           </div>
@@ -574,7 +588,16 @@ const saveEdit = () => run(async () => {
   // The row's bonus (found by its old tag or name) follows the new tag and name, so it stays on this row
   const row = active.value.selections.find((x) => x.id === id);
   const bonus = row && bonusFor(row);
-  await api.patch(`/api/admin/selections/${id}`, { player_name, player_tag, th: th || null, whatsapp: whatsapp.trim() || null, game });
+  const body = { player_tag, th: th || null, whatsapp: whatsapp.trim() || null };
+  const linked = player_tag && player_tag !== oldTag;
+  if (linked && row && !sameName(row.player_name, player_name)) {
+    // Saved first under the sheet's name, so the server remembers that name as one of the village's
+    // names (that is how the same name in other leagues is known to be this player), then the new name
+    await api.patch(`/api/admin/selections/${id}`, { ...body, player_name: row.player_name, game });
+    await api.patch(`/api/admin/selections/${id}`, { ...body, player_name });
+  } else {
+    await api.patch(`/api/admin/selections/${id}`, { ...body, player_name, game });
+  }
   editing.value = null;
   if (bonus && (bonus.player_tag !== player_tag || !sameName(bonus.player_name, player_name))) {
     try {
@@ -583,7 +606,16 @@ const saveEdit = () => run(async () => {
       toastError(`اللاعب اتحفظ، بس البونص مااتنقلش: ${apiError(err)}`);
     }
   }
-}, 'اتحفظ');
+  // A new link: the same name without an ID in every other league gets this ID too
+  let more = 0;
+  if (linked) {
+    try {
+      const { data } = await api.post('/api/admin/players/link-names');
+      more = data.selections + data.bonuses;
+    } catch { /* the row itself is saved; the button "ربط الأسماء بالتاجات" can run it again */ }
+  }
+  showToast(more ? `اتحفظ، واتربط كمان ${more} في دوريات تانية` : 'اتحفظ');
+});
 const removeSelection = async (s) => {
   if (!(await confirmDelete(`حذف ${s.player_name}؟`, `من ${clanName(activeTag.value)} في دوري ${league.value.label}، ومعاه أرقامه في الدوري ده`))) return;
   run(() => api.delete(`/api/admin/selections/${s.id}`), 'اتحذف');
@@ -591,7 +623,8 @@ const removeSelection = async (s) => {
 
 // ── Players from the game: members of any of our clans (a player may have moved to another clan
 //    since the league), or one player by ID. They are always added to the league's active clan.
-const members = reactive({ open: false, clan: '', loading: false, looking: false, error: '', q: '', byClan: {}, found: [], picked: [] });
+// mode: 'add' (tick players to add) or 'link' (click the village the edited row is)
+const members = reactive({ open: false, mode: 'add', clan: '', loading: false, looking: false, error: '', q: '', byClan: {}, found: [], picked: [] });
 // Our clans, the league's active clan first
 const memberClans = computed(() => [activeTag.value, ...topClans.map((c) => c.tag).filter((t) => t !== activeTag.value)]);
 const takenTags = computed(() => new Set((active.value?.selections || []).map((s) => s.player_tag).filter(Boolean)));
@@ -618,8 +651,19 @@ const loadMembersClan = async (tag) => {
   }
 };
 const openMembers = () => {
-  Object.assign(members, { open: true, q: '', byClan: {}, found: [], picked: [] });
+  Object.assign(members, { open: true, mode: 'add', q: '', byClan: {}, found: [], picked: [] });
   loadMembersClan(activeTag.value);
+};
+// While editing a row: find which village it is among all our clans' members
+const openLinkPicker = () => {
+  Object.assign(members, { open: true, mode: 'link', q: '', byClan: {}, found: [], picked: [] });
+  loadMembersClan('all');
+};
+const pickLink = (m) => {
+  members.open = false;
+  if (!editing.value) return;
+  editing.value.player_tag = m.tag;
+  lookupEditTag(); // reads the village from the game: fills the name and TH and shows who it is
 };
 // A player tag typed in the search box (game tags use only these letters)
 const tagQuery = computed(() => {
@@ -650,6 +694,11 @@ const lookupTag = async () => {
     const { data } = await api.get(`/api/player/${encodeURIComponent(tag)}`);
     const p = { tag: data.tag, name: data.name, th: data.townHallLevel, found: true,
       clan: data.clan?.tag || '', clanLabel: data.clan ? clanName(data.clan.tag, data.clan.name) : 'من غير كلان' };
+    if (members.mode === 'link') {
+      if (takenTags.value.has(p.tag)) toastError(`${p.name} متسجل في الكلان ده في الدوري ده`);
+      else pickLink(p);
+      return;
+    }
     members.found = [p, ...members.found.filter((m) => m.tag !== p.tag)];
     if (!takenTags.value.has(p.tag) && !members.picked.includes(p.tag)) members.picked.push(p.tag);
   } catch (err) {
