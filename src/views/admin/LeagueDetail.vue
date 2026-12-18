@@ -155,8 +155,19 @@
                   </template>
                 </td>
                 <td class="eq-col text-center">
-                  <input v-if="editing?.id === s.id" v-model="editing.player_tag" dir="ltr" placeholder="#ID"
-                    class="input-game w-32 py-1 font-mono" @keydown.enter="saveEdit" />
+                  <template v-if="editing?.id === s.id">
+                    <!-- An ID or a player link: the village is read from the game and fills the name and TH -->
+                    <input v-model="editing.player_tag" dir="ltr" placeholder="#ID أو لينك اللاعب"
+                      class="input-game w-full py-1 font-mono" @input="lookupEditTag" @keydown.enter="saveEdit" />
+                    <p v-if="editing.lookup" class="mt-1 truncate text-[11px] font-bold"
+                      :class="editing.lookup === 'ok' ? 'text-green-700' : editing.lookup === 'loading' ? 'text-ink-soft' : 'text-[#DC2626]'"
+                      :title="editing.lookup === 'ok' ? gameLine(editing.game) : ''">
+                      <template v-if="editing.lookup === 'loading'">بيدوّر في اللعبة…</template>
+                      <template v-else-if="editing.lookup === 'ok'">✓ {{ gameLine(editing.game) }}</template>
+                      <template v-else-if="editing.lookup === 'bad'">مفيش لاعب بالـ ID ده</template>
+                      <template v-else>مقدرتش أوصل للعبة</template>
+                    </p>
+                  </template>
                   <span v-else-if="s.player_tag" class="val-row">
                     <span class="val-text" dir="ltr">{{ s.player_tag }}</span>
                     <button type="button" class="val-icon" title="نسخ الـ ID" @click="copy(s.player_tag, 'اتنسخ الـ ID')"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" /></svg></button>
@@ -226,10 +237,17 @@
         <!-- Bonuses of players who are not in the participants list (e.g. imported) -->
         <div v-if="orphanBonuses.length" class="space-y-2">
           <h3 class="text-sm font-extrabold text-ink-soft">بونص للاعيبة مش في القائمة</h3>
+          <p class="text-xs text-ink-soft">لو البونص ده بتاع حد من اللي فوق، اختاره من "ده هو" ويتربط بيه</p>
           <div class="flex flex-wrap gap-2">
-            <div v-for="b in orphanBonuses" :key="b.id" class="flex items-center gap-2 rounded-xl border border-sky-line bg-white px-3 py-1.5">
+            <div v-for="b in orphanBonuses" :key="b.id" class="flex flex-wrap items-center gap-2 rounded-xl border border-sky-line bg-white px-3 py-1.5">
               <span class="font-bold">{{ b.player_name }}</span>
+              <span v-if="b.player_tag" class="font-mono text-[11px] text-ink-soft" dir="ltr">{{ b.player_tag }}</span>
               <BonusControl :bonus="b" :busy="busy" @change="(x, n) => setBonusCount(x, n)" />
+              <select v-if="unbonused.length" class="input-game w-40 py-1 text-xs" :disabled="busy"
+                @change="attachBonus(b, $event.target.value); $event.target.value = ''">
+                <option value="">ده هو…</option>
+                <option v-for="s in unbonused" :key="s.id" :value="s.id">{{ s.player_name }}{{ s.player_tag ? ` (${s.player_tag})` : '' }}</option>
+              </select>
             </div>
           </div>
         </div>
@@ -245,21 +263,48 @@
     <!-- Current clan members from the game -->
     <div v-if="members.open" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" @click.self="members.open = false">
       <div class="card-game flex max-h-[85vh] w-full max-w-lg flex-col p-5">
-        <h2 class="mb-1 text-lg font-extrabold">أعضاء {{ clanName(activeTag) }} دلوقتي</h2>
-        <p class="mb-3 text-xs text-ink-soft">علّم اللي لعبوا الدوري ده، واللي متسجل قبل كده مش هيتكرر</p>
+        <h2 class="mb-1 text-lg font-extrabold">
+          أعضاء {{ members.clan === 'all' ? 'كل الكلانات' : clanName(members.clan) }} دلوقتي
+        </h2>
+        <p class="mb-3 text-xs text-ink-soft">
+          علّم اللي لعبوا دوري {{ clanName(activeTag) }}، واللي متسجل قبل كده مش هيتكرر. لو اللاعب نقل كلان تاني اختاره من فوق
+        </p>
+
+        <!-- Which clan's members to show: the league's clan first (default), any of ours, or all of them -->
+        <div class="mb-2 flex flex-wrap gap-2">
+          <select :value="members.clan" class="input-game w-44" @change="loadMembersClan($event.target.value)">
+            <option v-for="c in memberClans" :key="c" :value="c">{{ clanName(c) }}</option>
+            <option value="all">كل الكلانات</option>
+          </select>
+          <input v-model="members.q" placeholder="دوّر بالاسم أو الـ ID" class="input-game min-w-40 flex-1"
+            @keydown.enter.prevent="tagQuery && !tagShown && lookupTag()" />
+        </div>
+        <button v-if="tagQuery && !tagShown" type="button" class="btn-blue mb-2 w-full" :disabled="members.looking" @click="lookupTag">
+          {{ members.looking ? 'جارٍ البحث…' : `جيب اللاعب ${tagQuery} من اللعبة` }}
+        </button>
+
         <p v-if="members.loading" class="py-8 text-center text-ink-soft">جارٍ التحميل…</p>
         <p v-else-if="members.error" class="py-8 text-center font-bold text-[#DC2626]">{{ members.error }}</p>
         <template v-else>
           <div class="mb-2 flex gap-3 text-xs font-bold">
-            <button type="button" class="text-royal-600" @click="members.picked = members.list.filter((m) => !m.already).map((m) => m.tag)">تحديد الكل</button>
+            <button type="button" class="text-royal-600" @click="selectShown">تحديد الكل</button>
             <button type="button" class="text-ink-soft" @click="members.picked = []">إلغاء التحديد</button>
+            <span v-if="members.picked.length" class="ms-auto text-ink-soft">متحدد {{ members.picked.length }}</span>
           </div>
           <ul class="flex-1 space-y-1 overflow-auto">
-            <li v-for="m in members.list" :key="m.tag">
+            <li v-if="!shownMembers.length" class="py-6 text-center text-sm text-ink-soft">
+              {{ members.q.trim() ? 'مفيش حد بالاسم ده هنا، جرّب كلان تاني أو اكتب الـ ID' : 'مفيش أعضاء' }}
+            </li>
+            <li v-for="m in shownMembers" :key="m.tag">
               <label class="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-sky-page" :class="m.already ? 'opacity-50' : ''">
                 <input v-model="members.picked" type="checkbox" :value="m.tag" :disabled="m.already" class="h-4 w-4" />
-                <span class="flex-1 font-bold">{{ m.name }}</span>
-                <span class="text-xs font-semibold text-ink-soft">TH{{ m.th }}</span>
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate font-bold">{{ m.name }}</span>
+                  <span class="block font-mono text-[11px] text-ink-soft" dir="ltr">{{ m.tag }}</span>
+                </span>
+                <span v-if="m.clanLabel && (members.clan === 'all' || m.found || m.clan !== members.clan)"
+                  class="shrink-0 rounded-md bg-sky-page px-1.5 py-0.5 text-[11px] font-bold text-ink-soft">{{ m.clanLabel }}</span>
+                <span class="shrink-0 text-xs font-semibold text-ink-soft">TH{{ m.th }}</span>
               </label>
             </li>
           </ul>
@@ -282,6 +327,7 @@ import { apiError } from '../../composables/useAdmin';
 import { showToast } from '../../composables/useToast';
 import { confirmDelete, toast, toastError } from '../../utils/alerts';
 import { clanName, clanColor, sortClans, leagueClans, MONTHS } from './leagueHelpers';
+import { topClans } from '../../constants/clans';
 import BonusControl from './BonusControl.vue';
 import HitCell from './HitCell.vue';
 
@@ -397,6 +443,16 @@ const bonusFor = (s) => active.value?.bonuses.find((b) =>
   (s.player_tag ? b.player_tag === s.player_tag : !b.player_tag && sameName(b.player_name, s.player_name)));
 const orphanBonuses = computed(() => (active.value?.bonuses || []).filter((b) =>
   !active.value.selections.some((s) => bonusFor(s)?.id === b.id)));
+// Participants without a bonus: who an orphan bonus can be given to
+const unbonused = computed(() => (active.value?.selections || []).filter((s) => !bonusFor(s)));
+// "This bonus is that player's": the bonus takes the participant's tag and name (and this clan)
+const attachBonus = (b, selectionId) => {
+  const s = active.value?.selections.find((x) => String(x.id) === String(selectionId));
+  if (!s) return;
+  run(() => api.patch(`/api/admin/bonuses/${b.id}`, {
+    player_tag: s.player_tag || null, player_name: s.player_name, clan_tag: activeTag.value,
+  }), `البونص بقى لـ ${s.player_name}`);
+};
 const bonusTotal = computed(() => (active.value?.bonuses || []).reduce((n, b) => n + b.count, 0));
 const overSlots = computed(() => active.value?.bonus_slots != null && bonusTotal.value > active.value.bonus_slots);
 
@@ -461,16 +517,53 @@ const addOne = () => {
 
 const editing = ref(null);
 const startEdit = (s) => {
-  editing.value = { id: s.id, player_name: s.player_name, player_tag: s.player_tag || '', th: s.th, whatsapp: s.whatsapp?.trim() || '', oldTag: s.player_tag };
+  editing.value = { id: s.id, player_name: s.player_name, player_tag: s.player_tag || '', th: s.th, whatsapp: s.whatsapp?.trim() || '',
+    oldTag: s.player_tag, game: null, lookup: '' };
+};
+// The tag in what was typed: "#ABC123", "abc123", or a player link (game share link "…tag=%23ABC123" or the site's /player/ABC123)
+const tagFromInput = (text) => {
+  let t = String(text || '').trim();
+  const param = t.match(/[?&]tag=([^&#\s]+)/i);
+  if (param) t = decodeURIComponent(param[1]);
+  else if (t.includes('/')) t = t.replace(/\/+$/, '').split('/').pop();
+  t = t.toUpperCase().replace(/^#/, '').replace(/O/g, '0');
+  return t ? `#${t}` : '';
+};
+const gameLine = (g) => g && [g.name, g.th ? `TH${g.th}` : '', g.clan || 'من غير كلان'].filter(Boolean).join(' · ');
+let editTimer = null;
+const lookupEditTag = () => {
+  clearTimeout(editTimer);
+  const e = editing.value;
+  if (!e) return;
+  const tag = tagFromInput(e.player_tag);
+  e.game = null;
+  if (!tag || tag === e.oldTag) { e.lookup = ''; return; }
+  if (!/^#[0289PYLQGRJCUV]{5,12}$/.test(tag)) { e.lookup = 'bad'; return; }
+  e.lookup = 'loading';
+  editTimer = setTimeout(async () => {
+    const still = () => editing.value?.id === e.id && tagFromInput(editing.value.player_tag) === tag;
+    try {
+      const { data } = await api.get(`/api/player/${encodeURIComponent(tag)}`);
+      if (!still()) return;
+      e.player_tag = data.tag; // a pasted link becomes the clean tag
+      e.game = { tag: data.tag, name: data.name, th: data.townHallLevel, clan: data.clan ? clanName(data.clan.tag, data.clan.name) : '' };
+      e.player_name = data.name;
+      if (!e.th) e.th = data.townHallLevel; // keep the TH of the league when it is known
+      e.lookup = 'ok';
+    } catch (err) {
+      if (still()) e.lookup = err.response?.status === 404 ? 'bad' : 'error';
+    }
+  }, 400);
 };
 const saveEdit = () => run(async () => {
   // TH is not typed: it comes with the village from the game (players table)
   const { id, player_name, th, whatsapp, oldTag } = editing.value;
-  const tag = editing.value.player_tag.trim().toUpperCase();
-  const player_tag = tag ? `#${tag.replace(/^#/, '')}` : null;
+  const player_tag = tagFromInput(editing.value.player_tag) || null;
   // A new ID: read the village from the game so its current name and TH are saved too
   let game = null;
-  if (player_tag && player_tag !== oldTag) {
+  if (player_tag && editing.value.game?.tag === player_tag) {
+    game = { name: editing.value.game.name, th: editing.value.game.th };
+  } else if (player_tag && player_tag !== oldTag) {
     try {
       const { data } = await api.get(`/api/player/${encodeURIComponent(player_tag)}`);
       game = { name: data.name, th: data.townHallLevel };
@@ -478,32 +571,101 @@ const saveEdit = () => run(async () => {
       if (err.response?.status === 404) throw { response: { data: { error: 'Invalid player tag' } } };
     }
   }
+  // The row's bonus (found by its old tag or name) follows the new tag and name, so it stays on this row
+  const row = active.value.selections.find((x) => x.id === id);
+  const bonus = row && bonusFor(row);
   await api.patch(`/api/admin/selections/${id}`, { player_name, player_tag, th: th || null, whatsapp: whatsapp.trim() || null, game });
   editing.value = null;
+  if (bonus && (bonus.player_tag !== player_tag || !sameName(bonus.player_name, player_name))) {
+    try {
+      await api.patch(`/api/admin/bonuses/${bonus.id}`, { player_tag, player_name });
+    } catch (err) {
+      toastError(`اللاعب اتحفظ، بس البونص مااتنقلش: ${apiError(err)}`);
+    }
+  }
 }, 'اتحفظ');
 const removeSelection = async (s) => {
   if (!(await confirmDelete(`حذف ${s.player_name}؟`, `من ${clanName(activeTag.value)} في دوري ${league.value.label}، ومعاه أرقامه في الدوري ده`))) return;
   run(() => api.delete(`/api/admin/selections/${s.id}`), 'اتحذف');
 };
 
-// ── Current members from the game (public clan API)
-const members = reactive({ open: false, loading: false, error: '', list: [], picked: [] });
-const openMembers = async () => {
-  Object.assign(members, { open: true, loading: true, error: '', list: [], picked: [] });
+// ── Players from the game: members of any of our clans (a player may have moved to another clan
+//    since the league), or one player by ID. They are always added to the league's active clan.
+const members = reactive({ open: false, clan: '', loading: false, looking: false, error: '', q: '', byClan: {}, found: [], picked: [] });
+// Our clans, the league's active clan first
+const memberClans = computed(() => [activeTag.value, ...topClans.map((c) => c.tag).filter((t) => t !== activeTag.value)]);
+const takenTags = computed(() => new Set((active.value?.selections || []).map((s) => s.player_tag).filter(Boolean)));
+const fetchClanMembers = async (tag) => {
+  if (members.byClan[tag]) return;
+  const { data } = await api.get(`/api/clan/${encodeURIComponent(tag)}`);
+  members.byClan[tag] = data.memberList.map((m) => ({ tag: m.tag, name: m.name, th: m.townHallLevel, clan: tag, clanLabel: clanName(tag, data.name) }));
+};
+let membersReq = 0; // only the last clan pressed sets loading / error
+const loadMembersClan = async (tag) => {
+  const req = ++membersReq;
+  Object.assign(members, { clan: tag, error: '', loading: true });
   try {
-    const { data } = await api.get(`/api/clan/${encodeURIComponent(activeTag.value)}`);
-    const tags = new Set(active.value.selections.map((s) => s.player_tag).filter(Boolean));
-    members.list = [...data.memberList]
-      .sort((a, b) => b.townHallLevel - a.townHallLevel)
-      .map((m) => ({ tag: m.tag, name: m.name, th: m.townHallLevel, already: tags.has(m.tag) }));
-  } catch (err) {
-    members.error = 'مقدرتش أجيب أعضاء الكلان';
+    if (tag === 'all') {
+      const res = await Promise.allSettled(memberClans.value.map(fetchClanMembers));
+      if (res.every((r) => r.status === 'rejected')) throw new Error();
+    } else {
+      await fetchClanMembers(tag);
+    }
+  } catch {
+    if (req === membersReq) members.error = 'مقدرتش أجيب أعضاء الكلان';
   } finally {
-    members.loading = false;
+    if (req === membersReq) members.loading = false;
   }
 };
+const openMembers = () => {
+  Object.assign(members, { open: true, q: '', byClan: {}, found: [], picked: [] });
+  loadMembersClan(activeTag.value);
+};
+// A player tag typed in the search box (game tags use only these letters)
+const tagQuery = computed(() => {
+  const t = members.q.trim().toUpperCase().replace(/^#/, '');
+  return /^[0289PYLQGRJCUV]{5,12}$/.test(t) ? `#${t}` : '';
+});
+const shownMembers = computed(() => {
+  const base = members.clan === 'all'
+    ? memberClans.value.flatMap((c) => members.byClan[c] || [])
+    : members.byClan[members.clan] || [];
+  const q = members.q.trim().toLowerCase();
+  const qTag = q.replace(/^#/, '');
+  const seen = new Set();
+  return [...members.found, ...[...base].sort((a, b) => b.th - a.th)]
+    .filter((m) => {
+      if (seen.has(m.tag)) return false;
+      seen.add(m.tag);
+      return !q || m.name.toLowerCase().includes(q) || m.tag.slice(1).toLowerCase().includes(qTag);
+    })
+    .map((m) => ({ ...m, already: takenTags.value.has(m.tag) }));
+});
+const tagShown = computed(() => shownMembers.value.some((m) => m.tag === tagQuery.value));
+const lookupTag = async () => {
+  const tag = tagQuery.value;
+  if (!tag || members.looking) return;
+  members.looking = true;
+  try {
+    const { data } = await api.get(`/api/player/${encodeURIComponent(tag)}`);
+    const p = { tag: data.tag, name: data.name, th: data.townHallLevel, found: true,
+      clan: data.clan?.tag || '', clanLabel: data.clan ? clanName(data.clan.tag, data.clan.name) : 'من غير كلان' };
+    members.found = [p, ...members.found.filter((m) => m.tag !== p.tag)];
+    if (!takenTags.value.has(p.tag) && !members.picked.includes(p.tag)) members.picked.push(p.tag);
+  } catch (err) {
+    toastError(err.response?.status === 404 ? `مفيش لاعب بالـ ID ${tag}` : 'مقدرتش أجيب اللاعب من اللعبة');
+  } finally {
+    members.looking = false;
+  }
+};
+const selectShown = () => {
+  const add = shownMembers.value.filter((m) => !m.already).map((m) => m.tag);
+  members.picked = [...new Set([...members.picked, ...add])];
+};
 const addMembers = () => run(async () => {
-  const picked = members.list.filter((m) => members.picked.includes(m.tag));
+  // Picks are kept across clans, so look them up in everything loaded
+  const all = new Map([...Object.values(members.byClan).flat(), ...members.found].map((m) => [m.tag, m]));
+  const picked = members.picked.map((t) => all.get(t)).filter(Boolean);
   const added = await postPlayers(picked.map((m) => ({ tag: m.tag, name: m.name, th: m.th })));
   members.open = false;
   showToast(`اتضاف ${added} لاعب`);
